@@ -191,6 +191,10 @@ class EpistemicCritic:
             flags.append("surrogate_non_biological_caveat")
         if trajectory.declared_resistant:
             flags.append("resistance_declared")
+        executed = {s.action.lower() for s in trajectory.steps_trace}
+        for cand in protocol.candidates:
+            if cand.lower() not in executed and trajectory.cohort == "PC9":
+                flags.append(f"budget_cap_halted:{cand}")
 
         model_slug = select_chat_model(protocol.goal_summary, self.client.config, role="critic", language=protocol.language)
         messages = [

@@ -142,7 +142,7 @@
           "destination_host": "offline.stub.local",
           "allowed": false,
           "block_reason": "preview_only",
-          "timestamp_utc": "2026-12-25T19:32:44Z"
+          "timestamp_utc": "2026-12-25T20:39:03Z"
         }
       }
     },
@@ -183,7 +183,7 @@
           "destination_host": "offline.stub.local",
           "allowed": false,
           "block_reason": "preview_only",
-          "timestamp_utc": "2026-12-25T19:32:44Z"
+          "timestamp_utc": "2026-12-25T20:39:03Z"
         }
       }
     },
@@ -224,7 +224,7 @@
           "destination_host": "offline.stub.local",
           "allowed": false,
           "block_reason": "preview_only",
-          "timestamp_utc": "2026-12-25T19:32:44Z"
+          "timestamp_utc": "2026-12-25T20:39:03Z"
         }
       }
     }

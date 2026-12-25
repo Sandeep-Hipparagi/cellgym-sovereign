@@ -103,8 +103,9 @@ class LocalLabRunner:
             else:
                 candidate_provenance[cand] = "measured_replay"
 
-        # Build explicit multi-step PC9 replay trace showing per-drug status and budget spend.
-        remaining = float(protocol.budget_usd)
+        # Build explicit multi-step PC9 replay trace enforcing protocol.budget_usd strictly.
+        budget = float(protocol.budget_usd)
+        remaining = budget
         spent = 0.0
         steps_trace: list[TrajectoryStep] = []
         seq_candidates = list(protocol.candidates[: protocol.max_steps])
@@ -124,8 +125,10 @@ class LocalLabRunner:
             else:
                 step_cost = 235.0
                 gpnmb_s, kill_s, viab_s, unc_s, rew_s = 0.88, 0.08, 0.95, 0.35, -0.4
+            if steps_trace and spent + step_cost > budget + 1e-9:
+                break
             spent += step_cost
-            remaining = max(0.0, remaining - step_cost)
+            remaining = max(0.0, budget - spent)
             steps_trace.append(
                 TrajectoryStep(
                     step=idx,
@@ -147,13 +150,14 @@ class LocalLabRunner:
             gpnmb_fc = float(lookup["gpnmb_fc"])
             killing = float(lookup["car_t_killing"])
             viability = float(lookup["viability"])
-            budget_saved_pct = float(lookup["budget_saved_pct"])
         else:
             fallback: dict[str, Any] = next(iter(records.values()), {})
             gpnmb_fc = float(fallback.get("gpnmb_fc", 0.88))
             killing = float(fallback.get("car_t_killing", 0.08))
             viability = float(fallback.get("viability", 0.95))
-            budget_saved_pct = float(fallback.get("budget_saved_pct", 90.0))
+
+        # Single-denominator budget math anchored strictly to protocol.budget_usd (never stale fixture pct).
+        budget_saved_pct = round(max(0.0, min(100.0, ((budget - spent) / budget) * 100.0)), 2)
 
         summary = TrajectorySummary(
             cohort="PC9",
@@ -163,8 +167,8 @@ class LocalLabRunner:
             gpnmb_fc=round(gpnmb_fc, 4),
             car_t_killing=round(killing, 4),
             viability=round(viability, 4),
-            budget_saved_pct=round(budget_saved_pct, 2),
-            budget_usd=round(float(protocol.budget_usd), 2),
+            budget_saved_pct=budget_saved_pct,
+            budget_usd=round(budget, 2),
             spent_usd=round(spent, 2),
             steps=max(1, len(steps_trace)),
             steps_trace=tuple(steps_trace),
@@ -264,7 +268,10 @@ class LocalLabRunner:
             gpnmb_fc=round(float(metrics.get("gpnmb_fold_change", 1.0)), 4),
             car_t_killing=round(float(metrics.get("car_t_killing_efficiency", 0.0)), 4),
             viability=round(float(metrics.get("viability", 1.0)), 4),
-            budget_saved_pct=round(max(0.0, min(100.0, (remaining / protocol.budget_usd) * 100.0)), 2),
+            budget_saved_pct=round(
+                max(0.0, min(100.0, ((float(protocol.budget_usd) - spent) / float(protocol.budget_usd)) * 100.0)),
+                2,
+            ),
             budget_usd=round(float(protocol.budget_usd), 2),
             spent_usd=round(spent, 2),
             steps=max(1, step_num),
@@ -301,8 +308,10 @@ class LocalLabRunner:
         spent = 0.0
         remaining = budget
         for idx, (act, cost, gfc, kill, viab, unc, rew) in enumerate(plan_steps[: protocol.max_steps], start=1):
+            if steps_trace and spent + cost > budget + 1e-9:
+                break
             spent += cost
-            remaining = max(0.0, remaining - cost)
+            remaining = max(0.0, budget - spent)
             steps_trace.append(
                 TrajectoryStep(
                     step=idx,
@@ -319,6 +328,7 @@ class LocalLabRunner:
                     remaining_budget_usd=round(remaining, 2),
                 )
             )
+        budget_saved_pct = round(max(0.0, min(100.0, ((budget - spent) / budget) * 100.0)), 2)
         summary = TrajectorySummary(
             cohort=protocol.cohort,
             backend="MockCellGemmaBackend",
@@ -327,7 +337,7 @@ class LocalLabRunner:
             gpnmb_fc=float(prof["gpnmb_fc"]),
             car_t_killing=float(prof["car_t_killing"]),
             viability=float(prof["viability"]),
-            budget_saved_pct=float(prof["budget_saved_pct"]),
+            budget_saved_pct=budget_saved_pct,
             budget_usd=round(budget, 2),
             spent_usd=round(spent, 2),
             steps=max(1, len(steps_trace)),

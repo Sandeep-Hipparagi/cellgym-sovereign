@@ -29,10 +29,10 @@
     "gpnmb_fc": 0.8833,
     "car_t_killing": 0.0849,
     "viability": 0.9483,
-    "budget_saved_pct": 92.17,
+    "budget_saved_pct": 6.0,
     "budget_usd": 500.0,
-    "spent_usd": 590.0,
-    "steps": 3,
+    "spent_usd": 470.0,
+    "steps": 2,
     "steps_trace": [
       {
         "step": 1,
@@ -61,20 +61,6 @@
         "reward": 0.12,
         "cost_usd": 235.0,
         "remaining_budget_usd": 30.0
-      },
-      {
-        "step": 3,
-        "action": "dmso_vehicle",
-        "dosage": "0.5 %v/v",
-        "assay": "TARGETED_PANEL_50",
-        "gpnmb_fc": 1.0,
-        "car_t_killing": 0.04,
-        "viability": 0.98,
-        "uncertainty": 0.02,
-        "ood_flag": "vehicle_control",
-        "reward": 0.05,
-        "cost_usd": 120.0,
-        "remaining_budget_usd": 0.0
       }
     ],
     "ood_flags": [
@@ -87,7 +73,7 @@
     },
     "declared_resistant": false,
     "task_solved": false,
-    "trajectory_sha256": "8c096d1fb33c6fae4bbcb73b3e0b4b61175ad4fbcf1d1db41b40fa32174990a8"
+    "trajectory_sha256": "15a4204cd7a22e8fe36805fa3c6f31b917286624919d37382f147b540701005e"
   },
   "candidate_provenance": {
     "NVP-BHG712": "replay_out_of_data",
@@ -98,11 +84,12 @@
     "model_slug": "sarvam-105b",
     "backend_mode": "offline_stub",
     "flags": [
-      "ood_flagged:replay_out_of_data"
+      "ood_flagged:replay_out_of_data",
+      "budget_cap_halted:dmso_vehicle"
     ],
-    "summary": "Deterministic audit flags: ood_flagged:replay_out_of_data."
+    "summary": "Deterministic audit flags: ood_flagged:replay_out_of_data, budget_cap_halted:dmso_vehicle."
   },
-  "forced_hallucinated_brief": "Preclinical ReplayBackend report on PC9: GPNMB FC 4.120x, CAR-T killing 0.0849, viability 0.9483, budget saved 92.17%.",
+  "forced_hallucinated_brief": "Preclinical ReplayBackend report on PC9: GPNMB FC 4.1200x, CAR-T killing 0.0849, viability 0.9483, budget saved 6.00%.",
   "claim_verdict": {
     "status": "FLAGGED_MISMATCH",
     "language": "en",
@@ -116,9 +103,9 @@
     "discrepancies": [
       {
         "field": "gpnmb_fc",
-        "expected": "0.883",
-        "claimed": "4.120",
-        "detail": "Claimed gpnmb_fc=4.120 deviates from ground truth 0.883 (tol=0.02)."
+        "expected": "0.8833",
+        "claimed": "4.1200",
+        "detail": "Claimed gpnmb_fc=4.1200 deviates from ground truth 0.8833 (tol=0.02)."
       }
     ],
     "missing_caveats": [

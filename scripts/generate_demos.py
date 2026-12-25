@@ -59,7 +59,7 @@ def generate_all() -> None:
     t1 = runner.run(p1)
     c1 = critic.critique(p1, t1, mode="offline")
     hallucinated_brief = (
-        f"Preclinical ReplayBackend report on PC9: GPNMB FC 4.120x, CAR-T killing {t1.car_t_killing:.4f}, "
+        f"Preclinical ReplayBackend report on PC9: GPNMB FC 4.1200x, CAR-T killing {t1.car_t_killing:.4f}, "
         f"viability {t1.viability:.4f}, budget saved {t1.budget_saved_pct:.2f}%."
     )
     v1_bad = verify_brief(hallucinated_brief, t1, language="en")

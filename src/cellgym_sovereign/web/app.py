@@ -303,10 +303,10 @@ def copilot_run(req: CopilotRunRequest) -> dict[str, Any]:
     hallucination_injected = False
     if req.force_hallucinated_claim:
         hallucination_injected = True
-        fake_fc = round(trajectory.gpnmb_fc + 3.25, 3)
+        fake_fc = round(trajectory.gpnmb_fc + 3.25, 4)
         brief_text = (
             f"Preclinical briefing ({trajectory.backend}, not clinical guidance) on {trajectory.cohort}: "
-            f"GPNMB FC {fake_fc:.3f}x, CAR-T killing {trajectory.car_t_killing:.4f}, "
+            f"GPNMB FC {fake_fc:.4f}x, CAR-T killing {trajectory.car_t_killing:.4f}, "
             f"viability {trajectory.viability:.4f}, budget saved {trajectory.budget_saved_pct:.2f}%."
         )
         verdict = verify_brief(brief_text, trajectory, language=req.lang)

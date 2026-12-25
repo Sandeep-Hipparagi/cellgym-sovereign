@@ -137,9 +137,9 @@ def verify_brief(
             discrepancies.append(
                 ClaimDiscrepancy(
                     field=field_name,
-                    expected=f"{expected:.3f}",
-                    claimed=f"{claimed:.3f}",
-                    detail=f"Claimed {field_name}={claimed:.3f} deviates from ground truth {expected:.3f} (tol={tol}).",
+                    expected=f"{expected:.4f}",
+                    claimed=f"{claimed:.4f}",
+                    detail=f"Claimed {field_name}={claimed:.4f} deviates from ground truth {expected:.4f} (tol={tol}).",
                 )
             )
 
