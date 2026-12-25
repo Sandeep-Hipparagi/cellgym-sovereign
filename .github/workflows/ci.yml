@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install cellgym-sovereign with dev extras
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Verify hackathon window, secrets, and embargo safety
+        run: python scripts/verify_hackathon_window.py
+
+      - name: Run Ruff linter
+        run: ruff check src tests scripts
+
+      - name: Run MyPy strict type checker
+        run: mypy src
+
+      - name: Run Pytest suite
+        run: pytest -q
+
+      - name: Run self-scan
+        run: sovereign scan . --format md
