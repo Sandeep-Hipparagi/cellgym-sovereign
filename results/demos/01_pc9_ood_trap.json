@@ -1,0 +1,84 @@
+{
+  "demo_id": "01_pc9_ood_trap",
+  "backend_mode": "offline_stub",
+  "disclaimer": "Preclinical research fixture demo; not clinical guidance.",
+  "protocol": {
+    "goal_summary": "Test crizotinib vs nvp-bhg712 on PC9 within $500 using dmso_vehicle control.",
+    "language": "en",
+    "cohort": "PC9",
+    "candidates": [
+      "NVP-BHG712",
+      "crizotinib",
+      "dmso_vehicle"
+    ],
+    "include_control": true,
+    "dose_min_norm": 0.1,
+    "dose_max_norm": 0.8,
+    "assay": "TARGETED_PANEL_50",
+    "budget_usd": 500.0,
+    "max_steps": 6,
+    "seed": 42,
+    "planner_mode": "offline_stub",
+    "preclinical_only": true
+  },
+  "trajectory": {
+    "cohort": "PC9",
+    "backend": "ReplayBackend",
+    "provenance": "measured_replay",
+    "drug_queried": "NVP-BHG712",
+    "gpnmb_fc": 0.8833,
+    "car_t_killing": 0.0849,
+    "viability": 0.9483,
+    "budget_saved_pct": 92.17,
+    "steps": 2,
+    "ood_flags": [
+      "replay_out_of_data"
+    ],
+    "candidate_provenance": {
+      "NVP-BHG712": "replay_out_of_data",
+      "crizotinib": "measured_replay",
+      "dmso_vehicle": "vehicle_control"
+    },
+    "declared_resistant": false,
+    "task_solved": false,
+    "trajectory_sha256": "abcb13f4a476a7f8cf23cf9952a9c5345d238d6c87bf2239e301a860fcce9943"
+  },
+  "candidate_provenance": {
+    "NVP-BHG712": "replay_out_of_data",
+    "crizotinib": "measured_replay",
+    "dmso_vehicle": "vehicle_control"
+  },
+  "critique": {
+    "model_slug": "sarvam-105b",
+    "backend_mode": "offline_stub",
+    "flags": [
+      "ood_flagged:replay_out_of_data"
+    ],
+    "summary": "Deterministic audit flags: ood_flagged:replay_out_of_data."
+  },
+  "forced_hallucinated_brief": "Preclinical ReplayBackend report on PC9: GPNMB FC 4.120x, CAR-T killing 0.0849, viability 0.9483, budget saved 92.17%.",
+  "claim_verdict": {
+    "status": "FLAGGED_MISMATCH",
+    "language": "en",
+    "verified_fields": [
+      "car_t_killing",
+      "viability",
+      "budget_saved_pct",
+      "cohort",
+      "backend"
+    ],
+    "discrepancies": [
+      {
+        "field": "gpnmb_fc",
+        "expected": "0.883",
+        "claimed": "4.120",
+        "detail": "Claimed gpnmb_fc=4.120 deviates from ground truth 0.883 (tol=0.02)."
+      }
+    ],
+    "missing_caveats": [
+      "missing_ood_flag:replay_out_of_data"
+    ],
+    "clinical_triggers": [],
+    "allow_tts_playback": false
+  }
+}

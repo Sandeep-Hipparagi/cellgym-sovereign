@@ -63,10 +63,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_plan.add_argument("--ledger", default=None, help="Optional AuditLedger JSONL path.")
     p_plan.add_argument("--speak", action="store_true", default=False, help="Synthesize verified brief via VoiceBridge TTS gate.")
 
-    sub.add_parser(
+    p_serve = sub.add_parser(
         "serve",
-        help="Start the FastAPI editorial UI server (arrives Milestone 3).",
+        help="Start the FastAPI editorial UI server (requires uvicorn in [web] extra).",
     )
+    p_serve.add_argument("--host", default="127.0.0.1")
+    p_serve.add_argument("--port", type=int, default=8000)
+    p_serve.add_argument("--reload", action="store_true", default=False)
     return parser
 
 
@@ -251,8 +254,21 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command == "plan":
         return _cmd_plan(args)
     if args.command == "serve":
-        print("error: FastAPI editorial UI server lands in Milestone 3.", file=sys.stderr)
-        return 2
+        try:
+            import uvicorn  # type: ignore[import-not-found]
+        except ImportError:
+            print(
+                "error: uvicorn is not installed; install with `uv pip install -e .[web]`.",
+                file=sys.stderr,
+            )
+            return 2
+        uvicorn.run(
+            "cellgym_sovereign.web.app:app",
+            host=args.host,
+            port=args.port,
+            reload=bool(args.reload),
+        )
+        return 0
     return 2
 
 

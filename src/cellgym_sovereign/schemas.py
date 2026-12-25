@@ -133,6 +133,7 @@ class TrajectorySummary(BaseModel):
     budget_saved_pct: float = Field(..., ge=0.0, le=100.0)
     steps: int = Field(default=1, ge=1)
     ood_flags: tuple[str, ...] = ()
+    candidate_provenance: dict[str, str] = Field(default_factory=dict)
     declared_resistant: bool = False
     task_solved: bool = False
     trajectory_sha256: str = ""

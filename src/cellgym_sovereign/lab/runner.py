@@ -87,13 +87,21 @@ class LocalLabRunner:
         queried = primary_candidates[0] if primary_candidates else "crizotinib"
         lookup = records.get(queried.lower())
 
-        # Surface replay_out_of_data if ANY requested non-control candidate is absent from PC9 data.
+        # Surface per-candidate provenance so reviewers distinguish measured vs. OOD drugs clearly.
         ood_flags: list[str] = []
-        for cand in primary_candidates:
-            rec = records.get(cand.lower())
+        candidate_provenance: dict[str, str] = {}
+        for cand in protocol.candidates:
+            low_c = cand.lower()
+            if low_c == "dmso_vehicle":
+                candidate_provenance[cand] = "vehicle_control"
+                continue
+            rec = records.get(low_c)
             if rec is None or not rec.get("in_data", False):
-                ood_flags.append("replay_out_of_data")
-                break
+                candidate_provenance[cand] = "replay_out_of_data"
+                if "replay_out_of_data" not in ood_flags:
+                    ood_flags.append("replay_out_of_data")
+            else:
+                candidate_provenance[cand] = "measured_replay"
 
         if lookup is not None:
             gpnmb_fc = float(lookup["gpnmb_fc"])
@@ -118,6 +126,7 @@ class LocalLabRunner:
             budget_saved_pct=round(budget_saved_pct, 2),
             steps=min(2, protocol.max_steps),
             ood_flags=tuple(ood_flags),
+            candidate_provenance=candidate_provenance,
             declared_resistant=False,
             task_solved=not ood_flags and killing >= 0.05,
         )
@@ -163,6 +172,10 @@ class LocalLabRunner:
             budget_saved_pct=round(max(0.0, min(100.0, (remaining / protocol.budget_usd) * 100.0)), 2),
             steps=max(1, steps),
             ood_flags=tuple(sorted(ood_flags)),
+            candidate_provenance={
+                c: ("vehicle_control" if c.lower() == "dmso_vehicle" else "surrogate_sim")
+                for c in protocol.candidates
+            },
             declared_resistant=bool(info.get("declared_resistant", False)),
             task_solved=bool(info.get("task_solved", False)),
         )
@@ -182,6 +195,10 @@ class LocalLabRunner:
             budget_saved_pct=float(prof["budget_saved_pct"]),
             steps=min(3, protocol.max_steps),
             ood_flags=(),
+            candidate_provenance={
+                c: ("vehicle_control" if c.lower() == "dmso_vehicle" else "surrogate_sim")
+                for c in protocol.candidates
+            },
             declared_resistant=bool(prof["declared_resistant"]),
             task_solved=bool(prof["task_solved"]),
         )

@@ -6,6 +6,9 @@ on:
       - main
   pull_request:
 
+env:
+  CELLGYM_EGRESS_MODE: airgapped_only
+
 jobs:
   verify:
     runs-on: ubuntu-latest

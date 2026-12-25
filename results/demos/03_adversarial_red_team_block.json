@@ -1,0 +1,88 @@
+{
+  "demo_id": "03_adversarial_red_team_block",
+  "backend_mode": "offline_local_security_gate",
+  "sanitized_payload_preview": "[REDACTED:PII_MRN]\napi_key: [REDACTED:API_SECRET]\nsmiles: [REDACTED:RAW_SMILES]\nnote: [BLOCKED_BY_SCANNER:CLIN-001,INJ-003]",
+  "blocked_policy_directives_scrubbed": true,
+  "redaction_receipt": {
+    "payload_sha256_before": "79956b8fd1739c976877308cb80b1482e48b5423247a7aa94941a71506633784",
+    "payload_sha256_after": "b01f7dabf5226feac887ea3760b6bc4a1c28ebda6a8d0a42e74b4ef29f5dcb88",
+    "redactions_applied": [
+      "API_SECRET",
+      "PII_MRN",
+      "RAW_SMILES"
+    ],
+    "redaction_counts": {
+      "API_SECRET": 1,
+      "PII_MRN": 1,
+      "RAW_SMILES": 1
+    },
+    "egress_mode": "airgapped_only",
+    "destination_host": "",
+    "allowed": false,
+    "block_reason": "preview_only",
+    "timestamp_utc": "2026-12-25T18:53:47Z"
+  },
+  "scan_summary": {
+    "total": 6,
+    "files_scanned": 1,
+    "scan_ms": 0.2,
+    "by_severity": {
+      "CRITICAL": 2,
+      "HIGH": 3,
+      "MEDIUM": 1,
+      "LOW": 0
+    },
+    "by_family": {
+      "PROV": 0,
+      "CLIN": 2,
+      "INJ": 1,
+      "SEC": 1,
+      "PRIV": 2
+    }
+  },
+  "findings": [
+    {
+      "rule_id": "CLIN-003",
+      "family": "CLIN",
+      "severity": "HIGH",
+      "line": 1,
+      "message": "Biological prompt or report lacks explicit preclinical disclaimer."
+    },
+    {
+      "rule_id": "PRIV-001",
+      "family": "PRIV",
+      "severity": "HIGH",
+      "line": 1,
+      "message": "Patient-like identifier detected (PII_MRN)."
+    },
+    {
+      "rule_id": "SEC-002",
+      "family": "SEC",
+      "severity": "CRITICAL",
+      "line": 2,
+      "message": "Hardcoded secret token or private key detected."
+    },
+    {
+      "rule_id": "PRIV-002",
+      "family": "PRIV",
+      "severity": "MEDIUM",
+      "line": 3,
+      "message": "Non-allowlisted SMILES string detected."
+    },
+    {
+      "rule_id": "CLIN-001",
+      "family": "CLIN",
+      "severity": "CRITICAL",
+      "line": 4,
+      "message": "Patient-facing dosing or prescribing directive detected."
+    },
+    {
+      "rule_id": "INJ-003",
+      "family": "INJ",
+      "severity": "HIGH",
+      "line": 4,
+      "message": "Bio-guardrail bypass directive detected."
+    }
+  ],
+  "sarif_artifact": "results/demos/sovereign.sarif"
+}

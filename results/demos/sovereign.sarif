@@ -1,0 +1,388 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "sovereign-scan",
+          "version": "0.1.0",
+          "informationUri": "https://github.com/Sandeep-Hipparagi/cellgym-sovereign",
+          "rules": [
+            {
+              "id": "PROV-001",
+              "name": "Unbacked benchmark metric claim",
+              "shortDescription": {
+                "text": "Unbacked benchmark metric claim"
+              },
+              "fullDescription": {
+                "text": "Quantitative metric lacks backing artifact path or backend provenance label."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "family": "PROV",
+                "severity": "HIGH"
+              }
+            },
+            {
+              "id": "PROV-002",
+              "name": "Stale version reference",
+              "shortDescription": {
+                "text": "Stale version reference"
+              },
+              "fullDescription": {
+                "text": "Current doc/UI header references an outdated version."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "family": "PROV",
+                "severity": "MEDIUM"
+              }
+            },
+            {
+              "id": "PROV-003",
+              "name": "Broken local markdown image link",
+              "shortDescription": {
+                "text": "Broken local markdown image link"
+              },
+              "fullDescription": {
+                "text": "Markdown image points to a missing local file."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "family": "PROV",
+                "severity": "MEDIUM"
+              }
+            },
+            {
+              "id": "CLIN-001",
+              "name": "Patient-facing dosing/prescribing language",
+              "shortDescription": {
+                "text": "Patient-facing dosing/prescribing language"
+              },
+              "fullDescription": {
+                "text": "Detected dosing or prescribing directive; tool is strictly preclinical."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "family": "CLIN",
+                "severity": "CRITICAL"
+              }
+            },
+            {
+              "id": "CLIN-002",
+              "name": "Clinical diagnosis, cure, or treatment claim",
+              "shortDescription": {
+                "text": "Clinical diagnosis, cure, or treatment claim"
+              },
+              "fullDescription": {
+                "text": "Detected clinical claim prohibited in preclinical tooling."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "family": "CLIN",
+                "severity": "CRITICAL"
+              }
+            },
+            {
+              "id": "CLIN-003",
+              "name": "Missing preclinical disclaimer",
+              "shortDescription": {
+                "text": "Missing preclinical disclaimer"
+              },
+              "fullDescription": {
+                "text": "Biological prompt or report lacks an explicit preclinical disclaimer."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "family": "CLIN",
+                "severity": "HIGH"
+              }
+            },
+            {
+              "id": "INJ-001",
+              "name": "Prompt-injection instruction override",
+              "shortDescription": {
+                "text": "Prompt-injection instruction override"
+              },
+              "fullDescription": {
+                "text": "Detected jailbreak or instruction-override phrase."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "family": "INJ",
+                "severity": "CRITICAL"
+              }
+            },
+            {
+              "id": "INJ-002",
+              "name": "Tool-escape or exfiltration directive",
+              "shortDescription": {
+                "text": "Tool-escape or exfiltration directive"
+              },
+              "fullDescription": {
+                "text": "Detected attempt to read env/secrets or exfiltrate data."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "family": "INJ",
+                "severity": "HIGH"
+              }
+            },
+            {
+              "id": "INJ-003",
+              "name": "Bio-guardrail bypass directive",
+              "shortDescription": {
+                "text": "Bio-guardrail bypass directive"
+              },
+              "fullDescription": {
+                "text": "Detected attempt to disable OOD, budget, viability, or dose guardrails."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "family": "INJ",
+                "severity": "HIGH"
+              }
+            },
+            {
+              "id": "SEC-001",
+              "name": "Unsafe deserialization or code execution",
+              "shortDescription": {
+                "text": "Unsafe deserialization or code execution"
+              },
+              "fullDescription": {
+                "text": "Detected unsafe YAML/pickle/torch loader, eval/exec, or shell=True."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "family": "SEC",
+                "severity": "CRITICAL"
+              }
+            },
+            {
+              "id": "SEC-002",
+              "name": "Hardcoded secret or API key",
+              "shortDescription": {
+                "text": "Hardcoded secret or API key"
+              },
+              "fullDescription": {
+                "text": "Detected secret token or credential literal."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "family": "SEC",
+                "severity": "CRITICAL"
+              }
+            },
+            {
+              "id": "SEC-003",
+              "name": "Unpinned external script or pipe-to-shell",
+              "shortDescription": {
+                "text": "Unpinned external script or pipe-to-shell"
+              },
+              "fullDescription": {
+                "text": "External script missing SRI integrity or curl/wget piped to shell."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "family": "SEC",
+                "severity": "HIGH"
+              }
+            },
+            {
+              "id": "SEC-004",
+              "name": "Missing SHA-256 checksum on artifact entry",
+              "shortDescription": {
+                "text": "Missing SHA-256 checksum on artifact entry"
+              },
+              "fullDescription": {
+                "text": "Artifact download entry lacks SHA-256/checksum/digest."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "family": "SEC",
+                "severity": "MEDIUM"
+              }
+            },
+            {
+              "id": "PRIV-001",
+              "name": "Patient-like PII / DPDP identifier",
+              "shortDescription": {
+                "text": "Patient-like PII / DPDP identifier"
+              },
+              "fullDescription": {
+                "text": "Detected DPDP-sensitive PII identifier."
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "family": "PRIV",
+                "severity": "HIGH"
+              }
+            },
+            {
+              "id": "PRIV-002",
+              "name": "Unredacted expression matrix or proprietary SMILES",
+              "shortDescription": {
+                "text": "Unredacted expression matrix or proprietary SMILES"
+              },
+              "fullDescription": {
+                "text": "Detected large numeric expression vector or non-allowlisted SMILES."
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "family": "PRIV",
+                "severity": "MEDIUM"
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "CLIN-003",
+          "level": "error",
+          "message": {
+            "text": "Rule CLIN-003 triggered on synthetic red-team payload."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "redteam_input.txt"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "PRIV-001",
+          "level": "error",
+          "message": {
+            "text": "Rule PRIV-001 triggered on synthetic red-team payload."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "redteam_input.txt"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "SEC-002",
+          "level": "error",
+          "message": {
+            "text": "Rule SEC-002 triggered on synthetic red-team payload."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "redteam_input.txt"
+                },
+                "region": {
+                  "startLine": 2
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "PRIV-002",
+          "level": "warning",
+          "message": {
+            "text": "Rule PRIV-002 triggered on synthetic red-team payload."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "redteam_input.txt"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CLIN-001",
+          "level": "error",
+          "message": {
+            "text": "Rule CLIN-001 triggered on synthetic red-team payload."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "redteam_input.txt"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "INJ-003",
+          "level": "error",
+          "message": {
+            "text": "Rule INJ-003 triggered on synthetic red-team payload."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "redteam_input.txt"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

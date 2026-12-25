@@ -29,3 +29,12 @@ All notable changes to `cellgym-sovereign` are documented here. Dates use IST (`
 - Added `lab/runner.py` (air-gapped local `PC9` replay + optional `cellgym>=0.3.0` + labeled `surrogate_sim` fallback).
 - Wired `sovereign plan` CLI command and added `scripts/run_sarvam_eval.py` (`--dry-run` default temp sanity vs. `--live` real timestamped receipts under `results/sarvam_eval/`).
 - Added mocked HTTP test suites (`test_sarvam_client.py`, `test_vision_ingest.py`, `test_voice_bridge.py`, `test_agents_and_runner.py`).
+
+### Added (Milestone 3 — Editorial Web UI, Indus Workflow & Reproducible Demos)
+- Added `candidate_provenance` per-drug tracking on `TrajectorySummary` (`PC9`: `crizotinib` → `measured_replay`, `NVP-BHG712` → `replay_out_of_data`).
+- Built FastAPI backend (`src/cellgym_sovereign/web/app.py`) with CSP/nosniff/no-referrer headers, server-side `allow_tts_playback` cache preventing spoofing, Vercel temp ledger handling, and endpoints (`/`, `/api/health`, `/api/privacy/preview`, `/api/copilot/run`, `/api/copilot/sop-upload`, `/api/copilot/speak`, `/api/scan`, `/api/audit/status`, `/api/benchmarks`).
+- Built accessible, zero-CDN, zero-`.innerHTML` editorial 3-tab UI (`src/cellgym_sovereign/web/templates/index.html`) in `#FAF9F6` / `#0A0A0A` / `#FF5500`.
+- Wired `sovereign serve` (`--host`, `--port`, `--reload`) using lazy `uvicorn` import.
+- Pinned `CELLGYM_EGRESS_MODE: airgapped_only` in `.github/workflows/ci.yml` and new `.github/workflows/sovereign-scan.yml` (SARIF 2.1.0 artifact + optional Code Scanning upload).
+- Added `docs/INDUS_WORKFLOW.md`, thin Vercel ASGI shim (`api/index.py`, `vercel.json`, `.vercelignore`, `requirements.txt`), `scripts/generate_demos.py`, and reproducible demo artifacts under `results/demos/`.
+- Added `tests/test_web_app.py` (pinned `airgapped_only`).

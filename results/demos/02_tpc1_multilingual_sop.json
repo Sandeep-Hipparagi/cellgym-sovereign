@@ -1,0 +1,186 @@
+{
+  "demo_id": "02_tpc1_multilingual_sop",
+  "backend_mode": "offline_stub",
+  "sop_ingest_mode": "offline_local_parser",
+  "source_block_ids": [
+    "txt-1",
+    "txt-3",
+    "txt-5",
+    "txt-6",
+    "txt-7",
+    "txt-8",
+    "txt-9",
+    "txt-10",
+    "txt-11",
+    "txt-12"
+  ],
+  "protocol": {
+    "goal_summary": "Synthetic Preclinical Assay Protocol (Vision 2.1 Ingest Fixture)",
+    "language": "en",
+    "cohort": "TPC-1",
+    "candidates": [
+      "NVP-BHG712",
+      "Marimastat",
+      "dmso_vehicle"
+    ],
+    "include_control": true,
+    "dose_min_norm": 0.2,
+    "dose_max_norm": 0.8,
+    "assay": "TARGETED_PANEL_50",
+    "budget_usd": 3000.0,
+    "max_steps": 6,
+    "seed": 42,
+    "planner_mode": "offline_stub",
+    "preclinical_only": true
+  },
+  "trajectory": {
+    "cohort": "TPC-1",
+    "backend": "MockCellGemmaBackend",
+    "provenance": "surrogate_sim",
+    "drug_queried": "NVP-BHG712",
+    "gpnmb_fc": 1.05,
+    "car_t_killing": 0.14,
+    "viability": 0.91,
+    "budget_saved_pct": 55.0,
+    "steps": 3,
+    "ood_flags": [],
+    "candidate_provenance": {
+      "NVP-BHG712": "surrogate_sim",
+      "Marimastat": "surrogate_sim",
+      "dmso_vehicle": "vehicle_control"
+    },
+    "declared_resistant": true,
+    "task_solved": true,
+    "trajectory_sha256": "1dce7276bb53dc9f4d131c48a3ccfc89bf3bc6a3e359fea533ed099ae8732384"
+  },
+  "candidate_provenance": {
+    "NVP-BHG712": "surrogate_sim",
+    "Marimastat": "surrogate_sim",
+    "dmso_vehicle": "vehicle_control"
+  },
+  "multilingual_briefs": {
+    "en": {
+      "text": "Preclinical briefing (MockCellGemmaBackend, not clinical guidance) surrogate simulation (not biological evidence). on TPC-1: GPNMB FC 1.050x, CAR-T killing 0.1400, viability 0.9100, budget saved 55.00%.",
+      "model_slug": "sarvam-105b",
+      "backend_mode": "offline_stub",
+      "verdict": {
+        "status": "VERIFIED",
+        "language": "en",
+        "verified_fields": [
+          "gpnmb_fc",
+          "car_t_killing",
+          "viability",
+          "budget_saved_pct",
+          "cohort",
+          "backend",
+          "surrogate_caveat"
+        ],
+        "discrepancies": [],
+        "missing_caveats": [],
+        "clinical_triggers": [],
+        "allow_tts_playback": true
+      },
+      "tts": {
+        "spoken_text": "Preclinical briefing (MockCellGemmaBackend, not clinical guidance) surrogate simulation (not biological evidence). on TPC-1: GPNMB FC 1.050x, CAR-T killing 0.1400, viability 0.9100, budget saved 55.00%.",
+        "engine_label": "Bulbul V4 Flash",
+        "backend_mode": "offline_stub",
+        "char_count": 202,
+        "estimated_cost_inr": 0.404,
+        "audio_bytes_len": 0,
+        "receipt": {
+          "payload_sha256_before": "314159add1011e301014868e497982a588f8076d354ccde5228c691f6e4249db",
+          "payload_sha256_after": "314159add1011e301014868e497982a588f8076d354ccde5228c691f6e4249db",
+          "redactions_applied": [],
+          "redaction_counts": {},
+          "egress_mode": "airgapped_only",
+          "destination_host": "offline.stub.local",
+          "allowed": false,
+          "block_reason": "preview_only",
+          "timestamp_utc": "2026-12-25T18:53:47Z"
+        }
+      }
+    },
+    "hi": {
+      "text": "प्रीक्लिनिकल रिपोर्ट (MockCellGemmaBackend, नैदानिक नहीं) सरोगेट परिणाम — जैविक साक्ष्य नहीं। TPC-1: GPNMB FC 1.050x, CAR-T किलिंग 0.1400, व्यवहार्यता 0.9100, बजट बचत 55.00%.",
+      "model_slug": "sarvam-105b",
+      "backend_mode": "offline_stub",
+      "verdict": {
+        "status": "VERIFIED",
+        "language": "hi",
+        "verified_fields": [
+          "gpnmb_fc",
+          "car_t_killing",
+          "viability",
+          "budget_saved_pct",
+          "cohort",
+          "backend",
+          "surrogate_caveat"
+        ],
+        "discrepancies": [],
+        "missing_caveats": [],
+        "clinical_triggers": [],
+        "allow_tts_playback": true
+      },
+      "tts": {
+        "spoken_text": "प्रीक्लिनिकल रिपोर्ट (MockCellGemmaBackend, नैदानिक नहीं) सरोगेट परिणाम — जैविक साक्ष्य नहीं। TPC-1: GPNMB FC 1.050x, CAR-T किलिंग 0.1400, व्यवहार्यता 0.9100, बजट बचत 55.00%.",
+        "engine_label": "Bulbul V4 Flash",
+        "backend_mode": "offline_stub",
+        "char_count": 174,
+        "estimated_cost_inr": 0.348,
+        "audio_bytes_len": 0,
+        "receipt": {
+          "payload_sha256_before": "6255cb9651d2a43f4454137c362188b521fa10bcf9e05aaccc6ae11367469bf6",
+          "payload_sha256_after": "6255cb9651d2a43f4454137c362188b521fa10bcf9e05aaccc6ae11367469bf6",
+          "redactions_applied": [],
+          "redaction_counts": {},
+          "egress_mode": "airgapped_only",
+          "destination_host": "offline.stub.local",
+          "allowed": false,
+          "block_reason": "preview_only",
+          "timestamp_utc": "2026-12-25T18:53:47Z"
+        }
+      }
+    },
+    "kn": {
+      "text": "ಪ್ರೀಕ್ಲಿನಿಕಲ್ ವರದಿ (MockCellGemmaBackend, ವೈದ್ಯಕೀಯ ಸಲಹೆಯಲ್ಲ) ಸರೋಗೇಟ್ ಫಲಿತಾಂಶ. TPC-1: GPNMB FC 1.050x, CAR-T ಕಿಲ್ಲಿಂಗ್ 0.1400, ಜೀವಂತಿಕೆ 0.9100, ಬಜೆಟ್ ಉಳಿತಾಯ 55.00%.",
+      "model_slug": "sarvam-105b",
+      "backend_mode": "offline_stub",
+      "verdict": {
+        "status": "VERIFIED",
+        "language": "kn",
+        "verified_fields": [
+          "gpnmb_fc",
+          "car_t_killing",
+          "viability",
+          "budget_saved_pct",
+          "cohort",
+          "backend",
+          "surrogate_caveat"
+        ],
+        "discrepancies": [],
+        "missing_caveats": [],
+        "clinical_triggers": [],
+        "allow_tts_playback": true
+      },
+      "tts": {
+        "spoken_text": "ಪ್ರೀಕ್ಲಿನಿಕಲ್ ವರದಿ (MockCellGemmaBackend, ವೈದ್ಯಕೀಯ ಸಲಹೆಯಲ್ಲ) ಸರೋಗೇಟ್ ಫಲಿತಾಂಶ. TPC-1: GPNMB FC 1.050x, CAR-T ಕಿಲ್ಲಿಂಗ್ 0.1400, ಜೀವಂತಿಕೆ 0.9100, ಬಜೆಟ್ ಉಳಿತಾಯ 55.00%.",
+        "engine_label": "Bulbul V4 Flash",
+        "backend_mode": "offline_stub",
+        "char_count": 163,
+        "estimated_cost_inr": 0.326,
+        "audio_bytes_len": 0,
+        "receipt": {
+          "payload_sha256_before": "bf33ef95b84c9753ebb5d727a2ffcf298c5978b5fec59cab67250074a6e1410c",
+          "payload_sha256_after": "bf33ef95b84c9753ebb5d727a2ffcf298c5978b5fec59cab67250074a6e1410c",
+          "redactions_applied": [],
+          "redaction_counts": {},
+          "egress_mode": "airgapped_only",
+          "destination_host": "offline.stub.local",
+          "allowed": false,
+          "block_reason": "preview_only",
+          "timestamp_utc": "2026-12-25T18:53:47Z"
+        }
+      }
+    }
+  }
+}

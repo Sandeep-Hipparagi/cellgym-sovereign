@@ -1,0 +1,49 @@
+name: Sovereign Scan (SARIF 2.1.0)
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+  security-events: write
+
+env:
+  CELLGYM_EGRESS_MODE: airgapped_only
+
+jobs:
+  sarif-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install cellgym-sovereign
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Run 5-family scanner (SARIF 2.1.0)
+        run: sovereign scan . --format sarif --output sovereign.sarif --fail-on high
+
+      - name: Upload SARIF artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sovereign-sarif-report
+          path: sovereign.sarif
+
+      - name: Upload to GitHub Code Scanning (optional)
+        if: always()
+        continue-on-error: true
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: sovereign.sarif
