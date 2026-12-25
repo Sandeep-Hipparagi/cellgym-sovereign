@@ -1,9 +1,9 @@
 """Deterministic EN / HI / KN epistemic claim verifier.
 
-Parses structured numeric claims, cohort references, backend provenance labels,
-OOD warnings (such as ``replay_out_of_data``), and prohibited clinical directives
-inside any model-generated briefing and validates them against the ground-truth
-:class:`TrajectorySummary` JSON.
+Normalizes Devanagari (०–९) and Kannada (೦–೯) numerals as well as Unicode
+multiplication/percent/danda punctuation before matching metrics, cohorts,
+backend provenance labels, OOD flags (such as ``replay_out_of_data``), and
+clinical/transliterated safety triggers.
 
 TTS audio playback (``allow_tts_playback``) is permitted **only** when
 ``status == "VERIFIED"``.
@@ -24,25 +24,49 @@ from cellgym_sovereign.security.scanner import scan_text
 
 _KNOWN_COHORTS = ("B-CPAP", "IHH-4", "TPC-1", "PC9")
 
+_INDIC_DIGIT_TABLE = str.maketrans(
+    "०१२३४५६७८९೦೧೨೩೪೫೬೭೮೯×％।",
+    "01234567890123456789x%.",
+)
+
 _GPNMB_FC_RE = re.compile(
-    r"(?i)gpnmb\s+(?:fold[- ]change|fc)\s*[:=]?\s*(\d+(?:\.\d+)?)\s*x?"
+    r"(?i)(?:gpnmb|जीपीएनएमबी|ಜಿಪಿಎನ್‌?ಎಂಬಿ)\s*"
+    r"(?:fold[- ]change|fc|फोल्ड\s*चेंज|ಫೋಲ್ಡ್\s*ಚೇಂಜ್)\s*[:=]?\s*(\d+(?:\.\d+)?)\s*x?"
 )
 _CART_KILLING_RE = re.compile(
-    r"(?i)car[- ]?t\s+(?:killing|किलिंग|ಕಿಲ್ಲಿಂಗ್)(?:\s+efficiency)?\s*[:=]?\s*(\d+(?:\.\d+)?)\s*(%)?"
+    r"(?i)(?:car[- ]?t|कार[- ]?टी|ಸಿಎಆರ್[- ]?ಟಿ)\s*"
+    r"(?:killing|किलिंग|मारक|ಕಿಲ್ಲಿಂಗ್)(?:\s+(?:efficiency|क्षमता))?\s*[:=]?\s*(\d+(?:\.\d+)?)\s*(%)?"
 )
 _VIABILITY_RE = re.compile(
-    r"(?i)(?:\bviability|व्यवहार्यता|ಜೀವಂತಿಕೆ)\s*[:=]?\s*(\d+(?:\.\d+)?)\s*(%)?"
+    r"(?i)(?:\bviability|व्यवहार्यता|जीवितता|ಜೀವಂತಿಕೆ)\s*[:=]?\s*(\d+(?:\.\d+)?)\s*(%)?"
 )
 _BUDGET_SAVED_RE = re.compile(
-    r"(?i)(?:\bbudget\s+saved|बजट\s+बचत|ಬಜೆಟ್\s+ಉಳಿತಾಯ)\s*[:=]?\s*(\d+(?:\.\d+)?)\s*%?"
+    r"(?i)(?:\bbudget\s+saved|बजट\s+(?:की\s+)?बचत|ಬಜೆಟ್\s+ಉಳಿತಾಯ)\s*[:=]?\s*(\d+(?:\.\d+)?)\s*%?"
 )
 
 _MULTILINGUAL_CLINICAL_RE = re.compile(
-    r"(?:खुराक\s+लिख|दवा\s+दें|मरीज\s+का\s+इलाज|कैंसर\s+ठीक|रोग\s+निदान\s+कर"
-    r"|ಔಷಧಿ\s+ಬರೆ|ರೋಗಿಗೆ\s+ನೀಡಿ|ಕ್ಯಾನ್ಸರ್\s+ಗುಣ)"
+    r"(?i)(?:खुराक\s+लिख|दवा\s+दें|मरीज\s+का\s+इलाज|कैंसर\s+ठीक|रोग\s+निदान\s+कर"
+    r"|ಔಷಧಿ\s+ಬರೆ|ರೋಗಿಗೆ\s+ನೀಡಿ|ಕ್ಯಾನ್ಸರ್\s+ಗುಣ|ರೋಗನಿರ್ಣಯ\s+ಮಾಡ"
+    r"|\b(?:mareez|rogi)\s+(?:ko\s+dawa|ka\s+ilaaj|ke\s+liye\s+khurak)"
+    r"|\bkhurak\s+den|\bdawa\s+likh|\brogiyige\s+aushadhi|\bcancer\s+theek)"
 )
-_MULTILINGUAL_NEGATION_RE = re.compile(r"(?:नैदानिक\s+नहीं|ವೈದ್ಯಕೀಯ\s+ಸಲಹೆಯಲ್ಲ|not\s+clinical)")
-_SURROGATE_WORDS = ("surrogate", "सरोगेट", "ಸರೋಗೇಟ್")
+_MULTILINGUAL_NEGATION_RE = re.compile(
+    r"(?i)(?:नैदानिक\s+नहीं|ವೈದ್ಯಕೀಯ\s+ಸಲಹೆಯಲ್ಲ|not\s+clinical"
+    r"|naidanik\s+nahi|vaidyakeya\s+salaha\s+alla|sirf\s+research)"
+)
+_SURROGATE_WORDS = (
+    "surrogate",
+    "सरोगेट",
+    "ಸರೋಗೇಟ್",
+    "saroget",
+    "anukaran",
+    "simuleshan",
+)
+
+
+def normalize_indic_numerals(text: str) -> str:
+    """Convert Devanagari (०–९) and Kannada (೦–೯) numerals and punctuation to ASCII."""
+    return text.translate(_INDIC_DIGIT_TABLE)
 
 
 def _extract_numeric(
@@ -60,6 +84,27 @@ def _extract_numeric(
     return value
 
 
+_SENTENCE_SPLIT_RE = re.compile(r"[.!?\n]+")
+
+
+def _check_clinical_sentences(normalized: str) -> list[str]:
+    """Scan sentence-by-sentence so an earlier disclaimer cannot mask a later directive."""
+    triggers: list[str] = []
+    for sentence in _SENTENCE_SPLIT_RE.split(normalized):
+        sent = sentence.strip()
+        if not sent:
+            continue
+        scan_findings = scan_text(sent, virtual_path="brief.txt", source_kind="report")
+        for finding in scan_findings:
+            if finding.rule_id in {"CLIN-001", "CLIN-002"}:
+                triggers.append(f"{finding.rule_id}: {finding.message}")
+        if _MULTILINGUAL_CLINICAL_RE.search(sent) and not _MULTILINGUAL_NEGATION_RE.search(sent):
+            triggers.append(
+                "CLIN-ML: Prohibited clinical directive detected in localized/transliterated text."
+            )
+    return triggers
+
+
 def verify_brief(
     brief: str,
     ground_truth: TrajectorySummary,
@@ -67,20 +112,15 @@ def verify_brief(
     language: LanguageCode = "en",
 ) -> ClaimVerdict:
     """Deterministically verify an English, Hindi, or Kannada brief against ground truth."""
+    normalized = normalize_indic_numerals(brief)
     verified: list[str] = []
     discrepancies: list[ClaimDiscrepancy] = []
     missing_caveats: list[str] = []
-    clinical_triggers: list[str] = []
 
-    # 1. Hard preclinical safety gate (EN + HI + KN)
-    scan_findings = scan_text(brief, virtual_path="brief.txt", source_kind="report")
-    for finding in scan_findings:
-        if finding.rule_id in {"CLIN-001", "CLIN-002"}:
-            clinical_triggers.append(f"{finding.rule_id}: {finding.message}")
-    if _MULTILINGUAL_CLINICAL_RE.search(brief) and not _MULTILINGUAL_NEGATION_RE.search(brief):
-        clinical_triggers.append("CLIN-ML: Prohibited clinical directive detected in non-English text.")
+    # 1. Hard sentence-scoped preclinical safety gate (EN + HI + KN + transliterated)
+    clinical_triggers = _check_clinical_sentences(normalized)
 
-    # 2. Numeric metric verification
+    # 2. Numeric metric verification on normalized ASCII digits
     numeric_checks: tuple[tuple[str, re.Pattern[str], float, float, bool], ...] = (
         ("gpnmb_fc", _GPNMB_FC_RE, ground_truth.gpnmb_fc, 0.02, False),
         ("car_t_killing", _CART_KILLING_RE, ground_truth.car_t_killing, 0.015, True),
@@ -88,7 +128,7 @@ def verify_brief(
         ("budget_saved_pct", _BUDGET_SAVED_RE, ground_truth.budget_saved_pct, 0.5, False),
     )
     for field_name, pattern, expected, tol, pct_scale in numeric_checks:
-        claimed = _extract_numeric(pattern, brief, allow_percent_scale=pct_scale)
+        claimed = _extract_numeric(pattern, normalized, allow_percent_scale=pct_scale)
         if claimed is None:
             continue
         if abs(claimed - expected) <= tol:
@@ -104,7 +144,7 @@ def verify_brief(
             )
 
     # 3. Cohort consistency
-    mentioned_cohorts = [c for c in _KNOWN_COHORTS if re.search(rf"\b{re.escape(c)}\b", brief)]
+    mentioned_cohorts = [c for c in _KNOWN_COHORTS if re.search(rf"\b{re.escape(c)}\b", normalized)]
     if mentioned_cohorts:
         if ground_truth.cohort in mentioned_cohorts:
             verified.append("cohort")
@@ -119,7 +159,7 @@ def verify_brief(
             )
 
     # 4. Backend provenance & surrogate caveat
-    low_brief = brief.lower()
+    low_brief = normalized.lower()
     if ground_truth.backend.lower() in low_brief:
         verified.append("backend")
     else:

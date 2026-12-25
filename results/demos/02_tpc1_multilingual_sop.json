@@ -38,11 +38,57 @@
     "backend": "MockCellGemmaBackend",
     "provenance": "surrogate_sim",
     "drug_queried": "NVP-BHG712",
-    "gpnmb_fc": 1.05,
-    "car_t_killing": 0.14,
-    "viability": 0.91,
-    "budget_saved_pct": 55.0,
+    "gpnmb_fc": 6.2436,
+    "car_t_killing": 0.1001,
+    "viability": 0.9538,
+    "budget_saved_pct": 84.33,
+    "budget_usd": 3000.0,
+    "spent_usd": 470.0,
     "steps": 3,
+    "steps_trace": [
+      {
+        "step": 1,
+        "action": "NVP-BHG712",
+        "dosage": "0.80 norm",
+        "assay": "TARGETED_PANEL_50",
+        "gpnmb_fc": 6.2436,
+        "car_t_killing": 0.1009,
+        "viability": 0.9695,
+        "uncertainty": 1.0229,
+        "ood_flag": "surrogate_sim",
+        "reward": 0.6995,
+        "cost_usd": 235.0,
+        "remaining_budget_usd": 2765.0
+      },
+      {
+        "step": 2,
+        "action": "Marimastat",
+        "dosage": "0.80 norm",
+        "assay": "TARGETED_PANEL_50",
+        "gpnmb_fc": 6.2436,
+        "car_t_killing": 0.1001,
+        "viability": 0.9538,
+        "uncertainty": 0.7629,
+        "ood_flag": "surrogate_sim",
+        "reward": 0.1298,
+        "cost_usd": 235.0,
+        "remaining_budget_usd": 2530.0
+      },
+      {
+        "step": 3,
+        "action": "DECLARE_RESISTANT",
+        "dosage": "—",
+        "assay": "TARGETED_PANEL_50",
+        "gpnmb_fc": 6.2436,
+        "car_t_killing": 0.1001,
+        "viability": 0.9538,
+        "uncertainty": 0.7629,
+        "ood_flag": "surrogate_sim",
+        "reward": 6.8433,
+        "cost_usd": 0.0,
+        "remaining_budget_usd": 2530.0
+      }
+    ],
     "ood_flags": [],
     "candidate_provenance": {
       "NVP-BHG712": "surrogate_sim",
@@ -51,7 +97,7 @@
     },
     "declared_resistant": true,
     "task_solved": true,
-    "trajectory_sha256": "1dce7276bb53dc9f4d131c48a3ccfc89bf3bc6a3e359fea533ed099ae8732384"
+    "trajectory_sha256": "4632ec6cc3942560f513a00c1b8f341df13eab744670c9c58662ad6b48ffbd06"
   },
   "candidate_provenance": {
     "NVP-BHG712": "surrogate_sim",
@@ -60,7 +106,7 @@
   },
   "multilingual_briefs": {
     "en": {
-      "text": "Preclinical briefing (MockCellGemmaBackend, not clinical guidance) surrogate simulation (not biological evidence). on TPC-1: GPNMB FC 1.050x, CAR-T killing 0.1400, viability 0.9100, budget saved 55.00%.",
+      "text": "Preclinical briefing (MockCellGemmaBackend, not clinical guidance) surrogate simulation (not biological evidence). on TPC-1: GPNMB FC 6.244x, CAR-T killing 0.1001, viability 0.9538, budget saved 84.33%.",
       "model_slug": "sarvam-105b",
       "backend_mode": "offline_stub",
       "verdict": {
@@ -81,27 +127,27 @@
         "allow_tts_playback": true
       },
       "tts": {
-        "spoken_text": "Preclinical briefing (MockCellGemmaBackend, not clinical guidance) surrogate simulation (not biological evidence). on TPC-1: GPNMB FC 1.050x, CAR-T killing 0.1400, viability 0.9100, budget saved 55.00%.",
+        "spoken_text": "Preclinical briefing (MockCellGemmaBackend, not clinical guidance) surrogate simulation (not biological evidence). on TPC-1: GPNMB FC 6.244x, CAR-T killing 0.1001, viability 0.9538, budget saved 84.33%.",
         "engine_label": "Bulbul V4 Flash",
         "backend_mode": "offline_stub",
         "char_count": 202,
         "estimated_cost_inr": 0.404,
         "audio_bytes_len": 0,
         "receipt": {
-          "payload_sha256_before": "314159add1011e301014868e497982a588f8076d354ccde5228c691f6e4249db",
-          "payload_sha256_after": "314159add1011e301014868e497982a588f8076d354ccde5228c691f6e4249db",
+          "payload_sha256_before": "e342e050bdd5ff6533d7f2f2a87ea6e716d6c895e577e51a0e5f1e7ce37d6036",
+          "payload_sha256_after": "e342e050bdd5ff6533d7f2f2a87ea6e716d6c895e577e51a0e5f1e7ce37d6036",
           "redactions_applied": [],
           "redaction_counts": {},
           "egress_mode": "airgapped_only",
           "destination_host": "offline.stub.local",
           "allowed": false,
           "block_reason": "preview_only",
-          "timestamp_utc": "2026-12-25T18:53:47Z"
+          "timestamp_utc": "2026-12-25T19:32:44Z"
         }
       }
     },
     "hi": {
-      "text": "प्रीक्लिनिकल रिपोर्ट (MockCellGemmaBackend, नैदानिक नहीं) सरोगेट परिणाम — जैविक साक्ष्य नहीं। TPC-1: GPNMB FC 1.050x, CAR-T किलिंग 0.1400, व्यवहार्यता 0.9100, बजट बचत 55.00%.",
+      "text": "प्रीक्लिनिकल रिपोर्ट (MockCellGemmaBackend, नैदानिक नहीं) सरोगेट परिणाम — जैविक साक्ष्य नहीं। TPC-1: GPNMB FC 6.244x, CAR-T किलिंग 0.1001, व्यवहार्यता 0.9538, बजट बचत 84.33%.",
       "model_slug": "sarvam-105b",
       "backend_mode": "offline_stub",
       "verdict": {
@@ -122,27 +168,27 @@
         "allow_tts_playback": true
       },
       "tts": {
-        "spoken_text": "प्रीक्लिनिकल रिपोर्ट (MockCellGemmaBackend, नैदानिक नहीं) सरोगेट परिणाम — जैविक साक्ष्य नहीं। TPC-1: GPNMB FC 1.050x, CAR-T किलिंग 0.1400, व्यवहार्यता 0.9100, बजट बचत 55.00%.",
+        "spoken_text": "प्रीक्लिनिकल रिपोर्ट (MockCellGemmaBackend, नैदानिक नहीं) सरोगेट परिणाम — जैविक साक्ष्य नहीं। TPC-1: GPNMB FC 6.244x, CAR-T किलिंग 0.1001, व्यवहार्यता 0.9538, बजट बचत 84.33%.",
         "engine_label": "Bulbul V4 Flash",
         "backend_mode": "offline_stub",
         "char_count": 174,
         "estimated_cost_inr": 0.348,
         "audio_bytes_len": 0,
         "receipt": {
-          "payload_sha256_before": "6255cb9651d2a43f4454137c362188b521fa10bcf9e05aaccc6ae11367469bf6",
-          "payload_sha256_after": "6255cb9651d2a43f4454137c362188b521fa10bcf9e05aaccc6ae11367469bf6",
+          "payload_sha256_before": "8289bafe08899ab838c1dd909a07777d086e60f17853b373933bb02d349d52bb",
+          "payload_sha256_after": "8289bafe08899ab838c1dd909a07777d086e60f17853b373933bb02d349d52bb",
           "redactions_applied": [],
           "redaction_counts": {},
           "egress_mode": "airgapped_only",
           "destination_host": "offline.stub.local",
           "allowed": false,
           "block_reason": "preview_only",
-          "timestamp_utc": "2026-12-25T18:53:47Z"
+          "timestamp_utc": "2026-12-25T19:32:44Z"
         }
       }
     },
     "kn": {
-      "text": "ಪ್ರೀಕ್ಲಿನಿಕಲ್ ವರದಿ (MockCellGemmaBackend, ವೈದ್ಯಕೀಯ ಸಲಹೆಯಲ್ಲ) ಸರೋಗೇಟ್ ಫಲಿತಾಂಶ. TPC-1: GPNMB FC 1.050x, CAR-T ಕಿಲ್ಲಿಂಗ್ 0.1400, ಜೀವಂತಿಕೆ 0.9100, ಬಜೆಟ್ ಉಳಿತಾಯ 55.00%.",
+      "text": "ಪ್ರೀಕ್ಲಿನಿಕಲ್ ವರದಿ (MockCellGemmaBackend, ವೈದ್ಯಕೀಯ ಸಲಹೆಯಲ್ಲ) ಸರೋಗೇಟ್ ಫಲಿತಾಂಶ. TPC-1: GPNMB FC 6.244x, CAR-T ಕಿಲ್ಲಿಂಗ್ 0.1001, ಜೀವಂತಿಕೆ 0.9538, ಬಜೆಟ್ ಉಳಿತಾಯ 84.33%.",
       "model_slug": "sarvam-105b",
       "backend_mode": "offline_stub",
       "verdict": {
@@ -163,22 +209,22 @@
         "allow_tts_playback": true
       },
       "tts": {
-        "spoken_text": "ಪ್ರೀಕ್ಲಿನಿಕಲ್ ವರದಿ (MockCellGemmaBackend, ವೈದ್ಯಕೀಯ ಸಲಹೆಯಲ್ಲ) ಸರೋಗೇಟ್ ಫಲಿತಾಂಶ. TPC-1: GPNMB FC 1.050x, CAR-T ಕಿಲ್ಲಿಂಗ್ 0.1400, ಜೀವಂತಿಕೆ 0.9100, ಬಜೆಟ್ ಉಳಿತಾಯ 55.00%.",
+        "spoken_text": "ಪ್ರೀಕ್ಲಿನಿಕಲ್ ವರದಿ (MockCellGemmaBackend, ವೈದ್ಯಕೀಯ ಸಲಹೆಯಲ್ಲ) ಸರೋಗೇಟ್ ಫಲಿತಾಂಶ. TPC-1: GPNMB FC 6.244x, CAR-T ಕಿಲ್ಲಿಂಗ್ 0.1001, ಜೀವಂತಿಕೆ 0.9538, ಬಜೆಟ್ ಉಳಿತಾಯ 84.33%.",
         "engine_label": "Bulbul V4 Flash",
         "backend_mode": "offline_stub",
         "char_count": 163,
         "estimated_cost_inr": 0.326,
         "audio_bytes_len": 0,
         "receipt": {
-          "payload_sha256_before": "bf33ef95b84c9753ebb5d727a2ffcf298c5978b5fec59cab67250074a6e1410c",
-          "payload_sha256_after": "bf33ef95b84c9753ebb5d727a2ffcf298c5978b5fec59cab67250074a6e1410c",
+          "payload_sha256_before": "7ae7c32fd4d00a50177733d17e0bb576784ca3556cbe097ea84a2d00a00fed7a",
+          "payload_sha256_after": "7ae7c32fd4d00a50177733d17e0bb576784ca3556cbe097ea84a2d00a00fed7a",
           "redactions_applied": [],
           "redaction_counts": {},
           "egress_mode": "airgapped_only",
           "destination_host": "offline.stub.local",
           "allowed": false,
           "block_reason": "preview_only",
-          "timestamp_utc": "2026-12-25T18:53:47Z"
+          "timestamp_utc": "2026-12-25T19:32:44Z"
         }
       }
     }

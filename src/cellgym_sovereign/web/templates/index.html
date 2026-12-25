@@ -159,7 +159,25 @@ footer{margin-top:24px;border-top:1px solid var(--line);padding-top:10px;font-si
         <div class="card">
           <h2><span>Trajectory Readout</span><span class="mono muted" id="trajHash"></span></h2>
           <div id="trajKv" class="kv"></div>
-          <div id="ttsStatus" class="mono muted"></div>
+          <div class="kv-label" style="margin:6px 0 3px;">Budget Utilization</div>
+          <div style="border:1px solid var(--ink);height:12px;background:var(--bg);margin-bottom:4px;">
+            <div id="budgetBarFill" style="height:100%;width:0%;background:var(--accent);"></div>
+          </div>
+          <div id="budgetBarLabel" class="mono muted"></div>
+          <div id="ttsStatus" class="mono muted" style="margin-top:6px;"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2><span>Multi-Step Experimental Trajectory</span><span id="stepsMeta" class="mono muted"></span></h2>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Step</th><th>Action</th><th>Dose</th><th>Assay</th><th>GPNMB FC</th><th>Killing</th><th>Viab</th><th>OOD / Prov</th><th>Reward</th><th>Cost / Left</th>
+              </tr>
+            </thead>
+            <tbody id="stepsTableBody"></tbody>
+          </table>
         </div>
       </div>
     </div>
@@ -433,6 +451,22 @@ footer{margin-top:24px;border-top:1px solid var(--line);padding-top:10px;font-si
       addKv(tKv,"Viability",d.trajectory.viability);
       addKv(tKv,"Budget Saved",d.trajectory.budget_saved_pct+"%");
       document.getElementById("trajHash").textContent="sha256: "+d.trajectory.trajectory_sha256.slice(0,16)+"...";
+      var spent=Number(d.trajectory.spent_usd||0);
+      var budget=Math.max(1,Number(d.trajectory.budget_usd||d.protocol.budget_usd||1));
+      var pct=Math.max(0,Math.min(100,(spent/budget)*100));
+      document.getElementById("budgetBarFill").style.width=pct.toFixed(1)+"%";
+      document.getElementById("budgetBarLabel").textContent="$"+spent.toFixed(2)+" spent / $"+budget.toFixed(2)+" budget ("+pct.toFixed(1)+"%)";
+      var steps=d.steps||d.trajectory.steps_trace||[];
+      document.getElementById("stepsMeta").textContent=steps.length+" step(s) · "+d.trajectory.provenance;
+      var stb=document.getElementById("stepsTableBody");
+      clear(stb);
+      steps.forEach(function(s){
+        var tr=el("tr");
+        [s.step,s.action,s.dosage,s.assay,s.gpnmb_fc+"x",s.car_t_killing,s.viability,s.ood_flag,s.reward,"$"+s.cost_usd+" / $"+s.remaining_budget_usd].forEach(function(v){
+          tr.appendChild(el("td",null,v));
+        });
+        stb.appendChild(tr);
+      });
       loadHealth();
     });
   });

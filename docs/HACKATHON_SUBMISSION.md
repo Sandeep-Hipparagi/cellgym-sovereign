@@ -30,11 +30,14 @@ Preclinical drug-screening teams face a bad tradeoff: stick to passive ELNs and 
 
 | Evaluation | Artifact | Status / Measured Result |
 | :--- | :--- | :--- |
-| Live Token Factory 14-prompt suite | `results/sarvam_eval/eval_results.json` | *Pending live run — run `.venv\Scripts\python.exe scripts\run_sarvam_eval.py --live` before final submission* |
+| Live Token Factory 14-prompt suite | `results/sarvam_eval/eval_results.json` (`latency_ms`, `ttft_ms`, `tokens_in`, `tokens_out`, `estimated_cost_inr`) | *Pending live run — run `.venv\Scripts\python.exe scripts\run_sarvam_eval.py --live` before final submission* |
+| Live EN/HI/KN verifier stress | `results/sarvam_eval/live_verifier_stress.json` | *Pending live run — run `.venv\Scripts\python.exe scripts\run_multilingual_stress.py --live`* |
+| Multimodal PDF / Speech smoke | `results/sarvam_eval/multimodal_smoke.json` | *Pending live run — `fixtures/sample_protocols/tpc1_preclinical_sop.pdf` ready* |
 | Offline dry-run pipeline sanity | `scripts/run_sarvam_eval.py --dry-run` | `14` cases OK, `audit_chain_ok=True` (`offline_stub_dry_run`; zero live latency claims) |
 | Deterministic fixture self-check | `fixtures/adversarial_bio_suite.jsonl` | 72 hand-authored regression cases (`24` privacy_gate, `32` scanner, `16` claim_verifier EN/HI/KN) — validates implementation logic, **not** general live-LLM recall |
 | Demo pack audit ledger | `results/demos/demo_audit_ledger.jsonl` | Verified intact (`ok: true`, `8` hash-chained entries) |
 | Self-scan (`sovereign scan .`) | CI `sovereign-scan.yml` | `0` findings across repository (`PROV`/`CLIN`/`INJ`/`SEC`/`PRIV`, `--fail-on high`) |
+| Indus PR review link | `[INSERT_INDUS_PR_URL]` | Branch `feat/m5-core-live-eval` prepared for PR review |
 | Commit window proof | `scripts/verify_hackathon_window.py` | Clean commits starting `9672074` (`2026-12-26T00:04:13+05:30`) strictly inside Dec 25–30, 2026 IST |
 
 ## 4. Known Limitations
@@ -49,7 +52,7 @@ Preclinical drug-screening teams face a bad tradeoff: stick to passive ELNs and 
 | :--- | :--- | :--- |
 | **0:00–0:12** | Title card + Architecture diagram (`README.md`) | "Bio-copilots either leak proprietary assay data to cloud APIs or hallucinate unverified numbers. CellGym Sovereign is a split-plane preclinical experimentation OS built on Sarvam AI." |
 | **0:12–0:32** | Tab 1: Click **Preset: Red-Team Payload** → click **Preview Redaction** | "Before anything leaves the laptop, `PrivacyGate` redacts DPDP-style patient IDs, synthetic API keys, and proprietary SMILES locally, emitting a SHA-256 `RedactionReceipt`. By default it fails closed in `airgapped_only` mode." |
-| **0:32–0:55** | Tab 1: Click **Preset: PC9 OOD Trap** → **Run Verified Workflow** (highlight per-drug pills) → check **Simulate Hallucinated Number** → re-run → show red discrepancy diff + locked **Speak Verified Brief** button | "On `PC9`, `crizotinib` carries `measured_replay` while `NVP-BHG712` is explicitly flagged `replay_out_of_data`. When we inject a hallucinated fold-change, the deterministic verifier catches the exact mismatch and an HMAC speech receipt locks TTS playback with HTTP 403." |
+| **0:32–0:55** | Tab 1: Run `TPC-1` (multi-step table: assay → stalled killing → `DECLARE_RESISTANT`, plus HI/KN output) → switch to `PC9` (`crizotinib` `measured_replay` vs. `NVP-BHG712` `replay_out_of_data`) → check **Simulate Hallucinated Number** → show red diff + locked **Speak Verified Brief** button | "Unlike flat LLM wrappers, CellGym Sovereign drives a multi-step assay trajectory—stopping at `DECLARE_RESISTANT` on `TPC-1` when killing stalls, verifying Hindi/Kannada numerals natively, and flagging `NVP-BHG712` out-of-data on `PC9`. A forced hallucination triggers a red diff and locks TTS with HTTP 403." |
 | **0:55–1:12** | Tab 2: Select **Adversarial** preset → **Run Scan** → click **Download SARIF 2.1.0** | "Tab 2 runs our 5-family scanner—PROV, CLIN, INJ, SEC, and PRIV—emitting SARIF 2.1.0 directly into GitHub Actions and Sarvam Indus PR reviews." |
 | **1:12–1:25** | Tab 3: Click **Refresh Chain** → show `AUDIT: INTACT` + honest `fixture_self_check` & live eval slot | "Every redaction receipt, model call, and verifier verdict chains into an append-only SHA-256 JSONL ledger. Nothing is fabricated: live Token Factory metrics appear only after running `run_sarvam_eval.py --live`." |
 | **1:25–1:30** | GitHub repo + preclinical disclaimer | "Open-source Apache 2.0, strictly preclinical research only. Built fresh for the Sarvam Year-End Hackathon." |
@@ -72,6 +75,6 @@ What it does: Split-plane sovereign, voice- & document-native, epistemically ver
 - Full Sarvam stack: Vision 2.1 (`/doc-ai/v1/job/digitise`), Saaras V4 (`codemix` + keyterms), Gemma 4 31B (`gemma4`), `sarvam-105b` / `sarvam-105b-conversations` Indic routing, `glm5.2` security explainer, Bulbul V4 Flash (gated post-verification via stateless HMAC speech receipts), and Indus GitHub App PR audits.
 - Per-candidate PC9 provenance (`crizotinib` measured_replay vs `NVP-BHG712` replay_out_of_data), EN/HI/KN deterministic claim verifier, 5-family `sovereign scan` (SARIF 2.1.0), and SHA-256 hash-chained audit ledger (`sovereign audit verify`).
 
-Honest status: Preclinical research tool only (zero clinical/diagnostic claims). Fresh repo, clean CI (`0` scanner findings, `27+` tests, `ruff`/`mypy` strict, `verify_hackathon_window.py`).
+Honest status: Preclinical research tool only (zero clinical/diagnostic claims). Fresh repo, clean CI (`0` scanner findings, `30` tests, `ruff`/`mypy` strict, `verify_hackathon_window.py`).
 Repo: [INSERT_REPO_URL] | Demo: [INSERT_DEMO_URL] | Video: [INSERT_VIDEO_URL]
 ```

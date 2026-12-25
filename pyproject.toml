@@ -81,6 +81,11 @@ ignore = ["E501"]
 [tool.ruff.lint.isort]
 known-first-party = ["cellgym_sovereign"]
 
+[tool.ruff.lint.per-file-ignores]
+"src/cellgym_sovereign/verification/claim_verifier.py" = ["RUF001", "RUF002"]
+"tests/test_claim_verifier.py" = ["RUF001"]
+"scripts/run_multilingual_stress.py" = ["RUF001"]
+
 [tool.mypy]
 python_version = "3.12"
 strict = true

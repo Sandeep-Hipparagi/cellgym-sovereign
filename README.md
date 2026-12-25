@@ -17,8 +17,8 @@
 | :--- | :--- | :--- | :--- |
 | **Multimodal Protocol Input** | Manual form entry | Unstructured English chat | **Vision 2.1** (`/doc-ai/v1/job/digitise`) PDF/image SOPs + **Saaras V4** (`codemix` + keyterms) → schema-bounded `ProtocolSpec` |
 | **Data Sovereignty (DPDP)** | Manual export controls | Raw matrices & SMILES sent abroad | **Split-Plane Sovereignty:** `PrivacyGate` redacts PII, secrets, SMILES & raw expression vectors **before** egress; defaults fail-closed to `CELLGYM_EGRESS_MODE=airgapped_only` |
-| **OOD & Provenance Honesty** | Notes rarely flag missing data | Confident guesses on unseen drugs | **Per-candidate provenance** (`crizotinib` → `measured_replay` vs. `NVP-BHG712` → `replay_out_of_data`) |
-| **Hallucination Control** | Human spot-checks | Unverified prose summaries | Deterministic **EN / HI / KN Claim Verifier** + **stateless HMAC speech receipt** blocking TTS (`HTTP 403`) on unverified or clinical text |
+| **OOD & Provenance Honesty** | Notes rarely flag missing data | Confident guesses on unseen drugs | **Multi-step `steps[]` trajectory** (real `cellgym.BioLabEnv` when `[cellgym]` extra is installed, else deterministic `surrogate_sim`) + **per-candidate provenance** (`crizotinib` → `measured_replay` vs. `NVP-BHG712` → `replay_out_of_data`) |
+| **Hallucination Control** | Human spot-checks | Unverified prose summaries | Deterministic **EN / HI / KN Claim Verifier** (normalizes Devanagari `०–९` & Kannada `೦–೯` digits + transliterated caveats) + **stateless HMAC speech receipt** blocking TTS (`HTTP 403`) on unverified or clinical text |
 | **Security & Tamper Proofing** | Separate ad-hoc scanners | None built in | 5-family **`sovereign scan`** (SARIF 2.1.0) + **SHA-256 hash-chained audit ledger** + **Indus GitHub App** PR checks |
 
 ## Architecture
@@ -88,7 +88,9 @@ flowchart TB
 
 ## Evaluation Status (Honest Labels)
 
-- **Live Token Factory Eval (`results/sarvam_eval/`):** *Pending live run — execute `.venv\Scripts\python.exe scripts\run_sarvam_eval.py --live` with `SARVAM_API_KEY`, `SARVAM_TOKEN_FACTORY_BASE_URL`, and `CELLGYM_EGRESS_MODE=sovereign_token_factory` set in `.env`.* No stub numbers are copied into `results/sarvam_eval/`.
+- **Live Token Factory Eval (`results/sarvam_eval/eval_results.json`):** *Pending live run — execute `.venv\Scripts\python.exe scripts\run_sarvam_eval.py --live` with `SARVAM_API_KEY`, `SARVAM_TOKEN_FACTORY_BASE_URL`, and `CELLGYM_EGRESS_MODE=sovereign_token_factory` set in `.env`.* No stub numbers are copied into `results/sarvam_eval/`.
+- **Live Multilingual Verifier Stress (`results/sarvam_eval/live_verifier_stress.json`):** *Pending live run — execute `.venv\Scripts\python.exe scripts\run_multilingual_stress.py --live` (normalizes Devanagari `०–९` and Kannada `೦–೯` numerals).*
+- **Optional Multimodal Smoke (`results/sarvam_eval/multimodal_smoke.json`):** *Pending live run — synthetic 1-page PDF fixture ready at `fixtures/sample_protocols/tpc1_preclinical_sop.pdf` (`scripts/run_multimodal_smoke.py --live`).*
 - **Fixture Self-Check (`fixtures/adversarial_bio_suite.jsonl`):** 72 hand-authored deterministic regression cases (24 `privacy_gate`, 32 `scanner`, 16 EN/HI/KN `claim_verifier`) validating implementation logic — **not** general live-LLM or adversarial recall accuracy.
 - **Reproducible Offline Demo Pack (`results/demos/`):**
   - `01_pc9_ood_trap.json` — per-candidate `PC9` provenance (`crizotinib` → `measured_replay`, `NVP-BHG712` → `replay_out_of_data`) + forced hallucination catch.
@@ -103,7 +105,7 @@ flowchart TB
   2. docs/assets/scanner-adversarial-sarif.png
   3. docs/assets/audit-ledger-benchmarks.png
 -->
-See [docs/HACKATHON_SUBMISSION.md](docs/HACKATHON_SUBMISSION.md#manual-screenshot-checklist) for the exact 3 captures to add before final public announcement.
+See [docs/HACKATHON_SUBMISSION.md](docs/HACKATHON_SUBMISSION.md#6-manual-screenshot-checklist) for the exact 3 captures to add before final public announcement.
 
 ## Quickstart
 

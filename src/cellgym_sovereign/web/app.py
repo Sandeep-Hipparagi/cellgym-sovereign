@@ -339,6 +339,7 @@ def copilot_run(req: CopilotRunRequest) -> dict[str, Any]:
         "redaction_receipt": redaction_receipt.to_dict(),
         "protocol": protocol.model_dump(),
         "trajectory": trajectory.model_dump(),
+        "steps": [s.model_dump() for s in trajectory.steps_trace],
         "candidate_provenance": trajectory.candidate_provenance,
         "critique": critique.model_dump(),
         "brief": {

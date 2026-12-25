@@ -43,11 +43,40 @@ def test_pc9_measured_vs_ood_boundary() -> None:
     assert in_data.provenance == "measured_replay"
     assert in_data.ood_flags == ()
     assert in_data.gpnmb_fc == 0.815
+    assert len(in_data.steps_trace) == 2
+    assert in_data.spent_usd > 0.0
 
     ood = runner.run(ProtocolSpec(goal_summary="Test nvp-bhg712", cohort="PC9", candidates=("nvp-bhg712", "dmso_vehicle")))
     assert ood.provenance == "measured_replay"
     assert "replay_out_of_data" in ood.ood_flags
+    assert ood.steps_trace[0].ood_flag == "replay_out_of_data"
     assert ood.trajectory_sha256 != in_data.trajectory_sha256
+
+
+def test_multistep_tpc1_cellgym_and_surrogate_fallback(monkeypatch: object) -> None:
+    import pytest
+
+    assert isinstance(monkeypatch, pytest.MonkeyPatch)
+    runner = LocalLabRunner()
+    proto = ProtocolSpec(
+        goal_summary="Test NVP-BHG712 on TPC-1",
+        cohort="TPC-1",
+        candidates=("NVP-BHG712", "dmso_vehicle"),
+        max_steps=4,
+    )
+    # Path 1: real optional cellgym.BioLabEnv if installed, or fallback otherwise
+    traj_real = runner.run(proto)
+    assert traj_real.provenance == "surrogate_sim"
+    assert len(traj_real.steps_trace) >= 2
+    assert traj_real.steps_trace[-1].action == "DECLARE_RESISTANT"
+    assert traj_real.declared_resistant is True
+
+    # Path 2: force fallback even when cellgym is installed locally
+    monkeypatch.setattr("cellgym_sovereign.lab.runner._has_optional_cellgym", lambda: False)
+    traj_fb = runner.run(proto)
+    assert traj_fb.provenance == "surrogate_sim"
+    assert len(traj_fb.steps_trace) == 3
+    assert traj_fb.steps_trace[-1].action == "DECLARE_RESISTANT"
 
 
 def test_agents_and_security_explainer_offline() -> None:
