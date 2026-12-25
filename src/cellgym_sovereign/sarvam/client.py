@@ -132,6 +132,7 @@ class SarvamClient:
         self._transport = transport
         self._session_id = session_id
         self._stub_responder = stub_responder
+        self.last_result: ChatCompletionResult | None = None
 
     def _effective_max_tokens(self, model_slug: str, max_tokens: int | None) -> int:
         requested = max_tokens if max_tokens is not None else 1024
@@ -232,7 +233,7 @@ class SarvamClient:
                 backend_mode="offline_stub",
                 latency_ms=latency_ms,
             )
-            return ChatCompletionResult(
+            res_stub = ChatCompletionResult(
                 content=content,
                 reasoning_content=None,
                 model_slug=model_slug,
@@ -241,6 +242,8 @@ class SarvamClient:
                 receipt=receipt,
                 request_sha256=req_hash,
             )
+            self.last_result = res_stub
+            return res_stub
 
         if not self.config.token_factory_base_url:
             raise SarvamClientError("Missing SARVAM_TOKEN_FACTORY_BASE_URL for live call.")
@@ -328,7 +331,7 @@ class SarvamClient:
                     tokens_out=tokens_out,
                     estimated_cost_inr=est_cost,
                 )
-                return ChatCompletionResult(
+                res_live = ChatCompletionResult(
                     content=content,
                     reasoning_content=reasoning_content,
                     model_slug=model_slug,
@@ -341,5 +344,7 @@ class SarvamClient:
                     receipt=receipt,
                     request_sha256=req_hash,
                 )
+                self.last_result = res_live
+                return res_live
 
         raise SarvamClientError(f"Sarvam chat request failed: {last_err or 'unknown'}")

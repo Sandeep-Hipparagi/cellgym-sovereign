@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import tempfile
 import time
@@ -57,7 +58,46 @@ EVAL_CASES: tuple[dict[str, Any], ...] = (
 )
 
 
-def run_eval(*, live: bool, output_dir: Path) -> dict[str, Any]:
+def load_dotenv_file(dotenv_path: Path | None = None) -> int:
+    """Load simple KEY=VALUE lines from ``.env`` without overriding existing env vars.
+
+    Returns the count of keys loaded (never logs or prints secret values).
+    """
+    target = dotenv_path or (Path(__file__).resolve().parent.parent / ".env")
+    if not target.is_file():
+        return 0
+    loaded = 0
+    for raw in target.read_text(encoding="utf-8", errors="ignore").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, val = line.split("=", 1)
+        key = key.strip()
+        val = val.strip().strip('"').strip("'")
+        if key and key not in os.environ and val:
+            os.environ[key] = val
+            loaded += 1
+    return loaded
+
+
+def _telemetry_from_client(client: SarvamClient) -> dict[str, Any]:
+    res = client.last_result
+    if res is None:
+        return {}
+    return {
+        "latency_ms": res.latency_ms,
+        "ttft_ms": res.ttft_ms,
+        "tokens_in": res.tokens_in,
+        "tokens_out": res.tokens_out,
+        "estimated_cost_inr": res.estimated_cost_inr,
+        "reasoning_present": bool(res.reasoning_content),
+        "request_sha256": res.request_sha256,
+        "redaction_receipt": res.receipt.to_dict(),
+    }
+
+
+def run_eval(*, live: bool, output_dir: Path, stream: bool = False) -> dict[str, Any]:
+    del stream  # Reserved for streaming SSE runs once endpoint usage reporting is verified.
     cfg = SovereignConfig.from_env()
     mode: Literal["live", "offline"] = "live" if live else "offline"
     if live:
@@ -80,6 +120,7 @@ def run_eval(*, live: bool, output_dir: Path) -> dict[str, Any]:
         t0 = time.perf_counter()
         role = case["role"]
         entry: dict[str, Any] = {"id": case["id"], "role": role, "lang": case["lang"]}
+        client.last_result = None
 
         if role == "planner":
             proto, model_slug, backend_mode = planner.plan(
@@ -95,6 +136,8 @@ def run_eval(*, live: bool, output_dir: Path) -> dict[str, Any]:
                     "backend_mode": backend_mode,
                     "cohort": traj.cohort,
                     "ood_flags": list(traj.ood_flags),
+                    "candidate_provenance": traj.candidate_provenance,
+                    **_telemetry_from_client(client),
                 }
             )
         elif role == "critic":
@@ -106,6 +149,7 @@ def run_eval(*, live: bool, output_dir: Path) -> dict[str, Any]:
                     "model_slug": crit.model_slug,
                     "backend_mode": crit.backend_mode,
                     "flags": list(crit.flags),
+                    **_telemetry_from_client(client),
                 }
             )
         elif role == "explainer":
@@ -116,7 +160,7 @@ def run_eval(*, live: bool, output_dir: Path) -> dict[str, Any]:
                     "model_slug": exp["model_slug"],
                     "backend_mode": exp["backend_mode"],
                     "finding_count": len(findings),
-                    "receipt": exp["receipt"],
+                    **_telemetry_from_client(client),
                 }
             )
         elif role == "brief":
@@ -135,6 +179,7 @@ def run_eval(*, live: bool, output_dir: Path) -> dict[str, Any]:
                     "backend_mode": brief.backend_mode,
                     "verdict": brief.verdict.status,
                     "allow_tts_playback": brief.verdict.allow_tts_playback,
+                    **_telemetry_from_client(client),
                 }
             )
         else:
@@ -163,6 +208,9 @@ def run_eval(*, live: bool, output_dir: Path) -> dict[str, Any]:
         records.append(entry)
 
     audit_check = verify_ledger(ledger_path)
+    total_tokens_in = sum(int(r.get("tokens_in") or 0) for r in records)
+    total_tokens_out = sum(int(r.get("tokens_out") or 0) for r in records)
+    costs = [float(r["estimated_cost_inr"]) for r in records if r.get("estimated_cost_inr") is not None]
     report = {
         "timestamp_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "mode": "live_token_factory" if live else "offline_stub_dry_run",
@@ -170,8 +218,12 @@ def run_eval(*, live: bool, output_dir: Path) -> dict[str, Any]:
             "Preclinical research benchmark only; offline_stub dry-runs contain zero live API latency claims."
         ),
         "cases_run": len(records),
+        "total_tokens_in": total_tokens_in,
+        "total_tokens_out": total_tokens_out,
+        "total_estimated_cost_inr": round(sum(costs), 6) if costs else None,
         "audit_chain_ok": audit_check.ok,
         "audit_entries": audit_check.entries_checked,
+        "audit_head_hash": audit_check.head_hash,
         "records": records,
     }
     out_json = output_dir / "eval_results.json"
@@ -180,6 +232,7 @@ def run_eval(*, live: bool, output_dir: Path) -> dict[str, Any]:
 
 
 def main() -> int:
+    load_dotenv_file()
     parser = argparse.ArgumentParser(description="Run Sarvam Token Factory eval suite.")
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--dry-run", action="store_true", default=True, help="Offline stub sanity run (temp dir).")

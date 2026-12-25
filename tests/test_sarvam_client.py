@@ -125,3 +125,28 @@ def test_sse_stream_ttft_parsed(monkeypatch: pytest.MonkeyPatch) -> None:
     assert res.reasoning_content == "think..."
     assert res.ttft_ms is not None and res.ttft_ms >= 0.0
     assert res.tokens_in == 12 and res.tokens_out == 4
+    assert client.last_result is res
+
+
+def test_eval_dotenv_loader_respects_existing_env(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import importlib.util
+
+    script = Path(__file__).resolve().parent.parent / "scripts" / "run_sarvam_eval.py"
+    spec = importlib.util.spec_from_file_location("run_sarvam_eval", script)
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    env_file = tmp_path / ".env"
+    env_file.write_text(
+        "# comment\nCELLGYM_EGRESS_MODE=sovereign_token_factory\nSARVAM_TEST_LOAD_ONLY=ok_val\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setenv("CELLGYM_EGRESS_MODE", "airgapped_only")
+    monkeypatch.delenv("SARVAM_TEST_LOAD_ONLY", raising=False)
+    loaded = mod.load_dotenv_file(env_file)
+    assert loaded == 1
+    assert __import__("os").environ["CELLGYM_EGRESS_MODE"] == "airgapped_only"
+    assert __import__("os").environ["SARVAM_TEST_LOAD_ONLY"] == "ok_val"
