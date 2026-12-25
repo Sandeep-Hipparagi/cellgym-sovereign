@@ -15,7 +15,7 @@ Just like `fastapi`, `pydantic`, `httpx`, `pyyaml`, `numpy`, or `gymnasium`, the
 | `pydantic>=2.7.0` | MIT | Schema validation |
 | `httpx>=0.27.0` | BSD-3-Clause | HTTP client |
 | `pyyaml>=6.0.1` | MIT | Safe YAML parsing (`yaml.safe_load` only) |
-| `fastapi>=0.115.0` (optional `[web]`) | MIT | Web API & editorial UI server |
+| `fastapi>=0.115.0` (core dependency; `uvicorn>=0.30.0` in optional `[web]`) | MIT | Web API & editorial UI server |
 | `pytest`, `ruff`, `mypy` (optional `[dev]`) | MIT / Apache 2.0 | Verification tooling |
 
 Publicly documented reference fixture values inside `fixtures/pc9_replay_sample.json` are attributed to the published `scperturb_aissa2021_pc9` dataset summary (Aissa et al., 2021; CC-BY-4.0) and labeled strictly as `measured_replay` reference fixtures for offline verification.
@@ -31,7 +31,7 @@ Every file inside `cellgym-sovereign` is authored fresh for this hackathon:
 - `src/cellgym_sovereign/lab/runner.py` (Milestone 2)
 - `src/cellgym_sovereign/web/` (FastAPI backend + editorial 3-tab UI — Milestone 3)
 - `src/cellgym_sovereign/cli.py`
-- `scripts/verify_hackathon_window.py` & `scripts/run_sarvam_eval.py`
+- `scripts/verify_hackathon_window.py`, `scripts/run_sarvam_eval.py`, `scripts/run_multilingual_stress.py`, `scripts/run_multimodal_smoke.py`, `scripts/make_sample_pdf.py`, & `scripts/generate_demos.py`
 - `fixtures/adversarial_bio_suite.jsonl` & `fixtures/sample_protocols/`
 - `docs/`, `tests/`, and `.github/workflows/`
 

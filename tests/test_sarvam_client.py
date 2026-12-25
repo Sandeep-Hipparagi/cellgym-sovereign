@@ -10,7 +10,7 @@ import httpx
 import pytest
 
 from cellgym_sovereign.config import SovereignConfig
-from cellgym_sovereign.sarvam.client import SarvamClient
+from cellgym_sovereign.sarvam.client import SarvamClient, _build_chat_url
 from cellgym_sovereign.security import AuditLedger, EgressBlockedError, verify_ledger
 
 
@@ -156,3 +156,114 @@ def test_eval_dotenv_loader_respects_existing_env(
     assert loaded == 1
     assert __import__("os").environ["CELLGYM_EGRESS_MODE"] == "airgapped_only"
     assert __import__("os").environ["SARVAM_TEST_LOAD_ONLY"] == "ok_val"
+
+
+@pytest.mark.parametrize(
+    ("base_url", "expected"),
+    [
+        ("https://tf.sarvam.invalid", "https://tf.sarvam.invalid/v1/chat/completions"),
+        ("https://tf.sarvam.invalid/", "https://tf.sarvam.invalid/v1/chat/completions"),
+        ("https://api.sarvam.ai/v1", "https://api.sarvam.ai/v1/chat/completions"),
+        ("https://api.sarvam.ai/v2", "https://api.sarvam.ai/v2/chat/completions"),
+        ("https://api.sarvam.ai/v2/", "https://api.sarvam.ai/v2/chat/completions"),
+        (
+            "https://api.sarvam.ai/v2/chat/completions",
+            "https://api.sarvam.ai/v2/chat/completions",
+        ),
+        (
+            "https://api.sarvam.ai/v2/chat/completions/",
+            "https://api.sarvam.ai/v2/chat/completions",
+        ),
+        ("https://api.sarvam.ai/openai/v10", "https://api.sarvam.ai/openai/v10/chat/completions"),
+    ],
+)
+def test_build_chat_url_handles_versioned_and_bare_endpoints(base_url: str, expected: str) -> None:
+    assert _build_chat_url(base_url) == expected
+
+
+def test_gemma4_v2_request_url_and_no_reasoning_params(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("SARVAM_API_KEY", "unit-test-key")
+    seen: list[tuple[str, dict[str, Any]]] = []
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        seen.append((str(req.url), json.loads(req.content.decode("utf-8"))))
+        return httpx.Response(
+            200,
+            json={"choices": [{"message": {"content": "ok"}}], "usage": {"prompt_tokens": 5, "completion_tokens": 2}},
+        )
+
+    client = SarvamClient(
+        _live_cfg("https://tf.sarvam.invalid/v2"),
+        transport=httpx.MockTransport(handler),
+    )
+    res = client.chat([{"role": "user", "content": "hi"}], model="gemma4", mode="live", max_tokens=256)
+    assert res.content == "ok"
+    assert len(seen) == 1
+    url, body = seen[0]
+    assert url == "https://tf.sarvam.invalid/v2/chat/completions"
+    assert body["max_tokens"] == 256
+    for forbidden in ("reasoning_effort", "thinking", "enable_thinking", "reasoning"):
+        assert forbidden not in body
+
+
+@pytest.mark.parametrize(
+    ("api_key", "egress", "tts_url", "expect_in", "expect_not_in"),
+    [
+        (
+            "unit-key",
+            "airgapped_only",
+            "https://tts.sarvam.invalid",
+            "CELLGYM_EGRESS_MODE=sovereign_token_factory",
+            ("SARVAM_API_KEY", "SARVAM_VISION_BASE_URL"),
+        ),
+        (
+            "",
+            "sovereign_token_factory",
+            "https://tts.sarvam.invalid",
+            "SARVAM_API_KEY",
+            ("CELLGYM_EGRESS_MODE", "SARVAM_VISION_BASE_URL"),
+        ),
+        (
+            "unit-key",
+            "sovereign_token_factory",
+            "",
+            "SARVAM_VISION_BASE_URL",
+            ("SARVAM_API_KEY", "CELLGYM_EGRESS_MODE"),
+        ),
+    ],
+)
+def test_multimodal_smoke_reports_exact_missing_env_vars(
+    api_key: str,
+    egress: str,
+    tts_url: str,
+    expect_in: str,
+    expect_not_in: tuple[str, ...],
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    import importlib.util
+
+    script = Path(__file__).resolve().parent.parent / "scripts" / "run_multimodal_smoke.py"
+    spec = importlib.util.spec_from_file_location("run_multimodal_smoke", script)
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    monkeypatch.setattr(mod, "_load_dotenv_if_present", lambda: None)
+    monkeypatch.setenv("CELLGYM_EGRESS_MODE", egress)
+    if api_key:
+        monkeypatch.setenv("SARVAM_API_KEY", api_key)
+    else:
+        monkeypatch.delenv("SARVAM_API_KEY", raising=False)
+    for var in ("SARVAM_VISION_BASE_URL", "SARVAM_STT_BASE_URL", "SARVAM_TTS_BASE_URL"):
+        monkeypatch.delenv(var, raising=False)
+    if tts_url:
+        monkeypatch.setenv("SARVAM_TTS_BASE_URL", tts_url)
+    monkeypatch.setattr("sys.argv", ["run_multimodal_smoke.py", "--live"])
+
+    rc = mod.main()
+    err = capsys.readouterr().err
+    assert rc == 2
+    assert expect_in in err
+    for absent in expect_not_in:
+        assert absent not in err

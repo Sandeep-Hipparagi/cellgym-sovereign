@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import time
 from collections.abc import Callable
 from typing import Any, Literal
@@ -63,7 +64,7 @@ def _build_chat_url(base_url: str) -> str:
     cleaned = base_url.strip().rstrip("/")
     if cleaned.endswith("/chat/completions"):
         return cleaned
-    if cleaned.endswith("/v1"):
+    if re.search(r"/v\d+$", cleaned):
         return f"{cleaned}/chat/completions"
     return f"{cleaned}/v1/chat/completions"
 

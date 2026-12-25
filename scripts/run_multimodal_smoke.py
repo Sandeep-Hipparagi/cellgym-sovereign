@@ -71,9 +71,18 @@ def main() -> int:
         )
         return 0
 
-    if not cfg.has_api_key or cfg.egress_mode != "sovereign_token_factory":
+    missing: list[str] = []
+    if not cfg.has_api_key:
+        missing.append("SARVAM_API_KEY")
+    if cfg.egress_mode != "sovereign_token_factory":
+        missing.append("CELLGYM_EGRESS_MODE=sovereign_token_factory")
+    if not (cfg.vision_base_url or cfg.stt_base_url or cfg.tts_base_url):
+        missing.append(
+            "at least one of SARVAM_VISION_BASE_URL, SARVAM_STT_BASE_URL, SARVAM_TTS_BASE_URL"
+        )
+    if missing:
         print(
-            "error: --live requires SARVAM_API_KEY and CELLGYM_EGRESS_MODE=sovereign_token_factory",
+            f"error: --live multimodal smoke missing required env vars: {', '.join(missing)}",
             file=sys.stderr,
         )
         return 2
