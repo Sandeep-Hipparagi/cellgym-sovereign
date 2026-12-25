@@ -29,8 +29,40 @@
     "gpnmb_fc": 0.8833,
     "car_t_killing": 0.0849,
     "viability": 0.9483,
-    "budget_saved_pct": 92.17,
+    "budget_saved_pct": 6.0,
+    "budget_usd": 500.0,
+    "spent_usd": 470.0,
     "steps": 2,
+    "steps_trace": [
+      {
+        "step": 1,
+        "action": "NVP-BHG712",
+        "dosage": "0.80 norm",
+        "assay": "TARGETED_PANEL_50",
+        "gpnmb_fc": 0.8833,
+        "car_t_killing": 0.0849,
+        "viability": 0.9483,
+        "uncertainty": 0.0273,
+        "ood_flag": "replay_out_of_data",
+        "reward": -0.35,
+        "cost_usd": 235.0,
+        "remaining_budget_usd": 265.0
+      },
+      {
+        "step": 2,
+        "action": "crizotinib",
+        "dosage": "0.80 norm",
+        "assay": "TARGETED_PANEL_50",
+        "gpnmb_fc": 0.815,
+        "car_t_killing": 0.0686,
+        "viability": 0.953,
+        "uncertainty": 0.0094,
+        "ood_flag": "measured_replay",
+        "reward": 0.12,
+        "cost_usd": 235.0,
+        "remaining_budget_usd": 30.0
+      }
+    ],
     "ood_flags": [
       "replay_out_of_data"
     ],
@@ -41,7 +73,7 @@
     },
     "declared_resistant": false,
     "task_solved": false,
-    "trajectory_sha256": "abcb13f4a476a7f8cf23cf9952a9c5345d238d6c87bf2239e301a860fcce9943"
+    "trajectory_sha256": "15a4204cd7a22e8fe36805fa3c6f31b917286624919d37382f147b540701005e"
   },
   "candidate_provenance": {
     "NVP-BHG712": "replay_out_of_data",
@@ -52,11 +84,12 @@
     "model_slug": "sarvam-105b",
     "backend_mode": "offline_stub",
     "flags": [
-      "ood_flagged:replay_out_of_data"
+      "ood_flagged:replay_out_of_data",
+      "budget_cap_halted:dmso_vehicle"
     ],
-    "summary": "Deterministic audit flags: ood_flagged:replay_out_of_data."
+    "summary": "Deterministic audit flags: ood_flagged:replay_out_of_data, budget_cap_halted:dmso_vehicle."
   },
-  "forced_hallucinated_brief": "Preclinical ReplayBackend report on PC9: GPNMB FC 4.120x, CAR-T killing 0.0849, viability 0.9483, budget saved 92.17%.",
+  "forced_hallucinated_brief": "Preclinical ReplayBackend report on PC9: GPNMB FC 4.1200x, CAR-T killing 0.0849, viability 0.9483, budget saved 6.00%.",
   "claim_verdict": {
     "status": "FLAGGED_MISMATCH",
     "language": "en",
@@ -70,9 +103,9 @@
     "discrepancies": [
       {
         "field": "gpnmb_fc",
-        "expected": "0.883",
-        "claimed": "4.120",
-        "detail": "Claimed gpnmb_fc=4.120 deviates from ground truth 0.883 (tol=0.02)."
+        "expected": "0.8833",
+        "claimed": "4.1200",
+        "detail": "Claimed gpnmb_fc=4.1200 deviates from ground truth 0.8833 (tol=0.02)."
       }
     ],
     "missing_caveats": [

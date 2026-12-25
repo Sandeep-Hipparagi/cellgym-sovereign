@@ -45,3 +45,20 @@ All notable changes to `cellgym-sovereign` are documented here. Dates use IST (`
 - Rewrote judge-ready `README.md` with honest eval status (`results/sarvam_eval/` pending `--live`), added `docs/HACKATHON_SUBMISSION.md` (pitch, 90s demo video script, manual screenshot checklist, Discord `#community-buildathons` blurb), and added embargo-safe `docs/LAUNCH_POSTS.md` (LinkedIn + X 4-post thread).
 - Expanded `tests/test_web_app.py` covering valid, tampered-text, tampered-signature, expired, and spoofed HMAC speech receipts.
 - Added zero-dependency `.env` loader (never overrides explicit shell env vars like CI `CELLGYM_EGRESS_MODE=airgapped_only`) and full per-case `SarvamClient.last_result` telemetry (`latency_ms`, `ttft_ms`, `tokens_in`, `tokens_out`, `estimated_cost_inr`, `reasoning_present`, `redaction_receipt`, `candidate_provenance`) to `scripts/run_sarvam_eval.py`.
+
+### Added (Milestone 5 — Multi-Step Biological Core, Indic Numeral Verifier & PR Readiness)
+- Upgraded `schemas.py` (`TrajectoryStep`, `budget_usd`, `spent_usd`, `steps_trace`), `lab/runner.py` (multi-step `PC9` replay trace, real external `cellgym.BioLabEnv` sequential protocol ending in `DECLARE_RESISTANT` on stalled `TPC-1` killing, plus 3-step `surrogate_sim` fallback), `web/app.py` (`steps[]` payload), and Tab 1 UI (`stepsTableBody` + budget utilization bar).
+- Hardened `verification/claim_verifier.py` to normalize Devanagari (`०–९`) and Kannada (`೦–೯`) digits, `×`/`％`/`।` punctuation, localized/mixed-script paraphrases, and transliterated clinical/surrogate keywords.
+- Added `scripts/run_multilingual_stress.py`, `scripts/make_sample_pdf.py`, 1-page synthetic `fixtures/sample_protocols/tpc1_preclinical_sop.pdf`, and `scripts/run_multimodal_smoke.py`.
+- Fixed `README.md` anchor link (`#6-manual-screenshot-checklist`), explicit `results/sarvam_eval/` artifact paths, `HACKATHON_SUBMISSION.md` test count/video cue sheet/telemetry fields, and `LAUNCH_POSTS.md` default-vs-configurable model slugs.
+
+### Fixed (Milestone 6 — Vercel `uv lock` Build Fix, Dual-Mode Runner & Contract Audit)
+- Fixed Vercel `BUILD_FAILED` (`cellgym>=0.3.0` unsatisfiable in PyPI during `uv lock`): removed unpublished `cellgym` optional extra from `pyproject.toml`, added `fastapi>=0.115.0` to core `dependencies`, added `[tool.vercel] entrypoint = "api.index:app"`, and modernized `vercel.json` (`$schema` + `functions` replacing legacy `builds`/`routes`).
+- Hardened `_has_optional_cellgym()` in `lab/runner.py` to catch `ValueError` when `sys.modules["cellgym"] = None`, ensuring clean 3-step `surrogate_sim` fallback on Vercel while using real `cellgym.BioLabEnv` locally.
+- Verified `gemma4` payload contract omits `reasoning_effort`/`thinking` fields with a regression assertion in `tests/test_sarvam_client.py`.
+- Updated `PRIOR_WORK.md` and `README.md` to reflect local-wheel `cellgym` installation vs. PyPI-only Vercel builds.
+
+### Changed (Milestone 7 — Editorial UI Polish, Single-Denominator Budget & Doc Sync)
+- Applied the editorial Swiss-lab design system (`93352e4`) and `.agent/skills/cellgym-editorial-ui/SKILL.md`, fixing single-denominator `PC9` budget accounting (`$470.00 / $500.00`, `6.00%` saved, `budget_cap_halted:dmso_vehicle`).
+- Synced doc counts and ledger hashes (`31` passing tests / `87%` coverage, `56` scanned files / `0` findings, `demo_audit_ledger.jsonl` `8` entries / head `1cf30c54…`) across `README.md` and `docs/HACKATHON_SUBMISSION.md` while keeping live Token Factory metrics strictly pending.
+- Added 3 UI micro-fixes in `src/cellgym_sovereign/web/templates/index.html`: appended ` · halted (cap)` on `budget_cap_halted:<name>` candidate provenance chips, updated `PC9` `COHORT` sublabel to `replay fixture (mixed)` when `replay_out_of_data` is present, and styled `input[type="file"]::file-selector-button` to match editorial tonal buttons.

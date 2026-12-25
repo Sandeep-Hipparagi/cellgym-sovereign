@@ -17,7 +17,7 @@ How the split-plane architecture works:
 - **India Sovereign Sarvam Plane:**
   - **Vision 2.1** (`/doc-ai/v1/job/digitise`) parses preclinical SOPs into schema-bounded `ProtocolSpec` JSON.
   - **Saaras V4** (`codemix` + bio keyterms) supports multilingual bench queries.
-  - **Indic-aware routing** sends English structured planning to `gemma4`, security explanation to `glm5.2`, and Hindi/Kannada/code-mixed workflows to `sarvam-105b` / `sarvam-105b-conversations`.
+  - **Indic-aware routing** sends English structured planning to `gemma4`, security explanation to `glm5.2` (configurable for GLM 5.3 Flash), critique to `sarvam-105b` (configurable for DeepSeek V4.1 Flash 1017), and Hindi/Kannada/code-mixed workflows to `sarvam-105b` / `sarvam-105b-conversations`.
 - **Epistemic Verification & Security:**
   - Per-candidate `PC9` provenance (`crizotinib` → `measured_replay`, `NVP-BHG712` → `replay_out_of_data`).
   - Deterministic EN/HI/KN claim verifier comparing every numeric claim and OOD caveat against ground-truth JSON.

@@ -43,11 +43,40 @@ def test_pc9_measured_vs_ood_boundary() -> None:
     assert in_data.provenance == "measured_replay"
     assert in_data.ood_flags == ()
     assert in_data.gpnmb_fc == 0.815
+    assert len(in_data.steps_trace) == 2
+    assert in_data.spent_usd > 0.0
 
     ood = runner.run(ProtocolSpec(goal_summary="Test nvp-bhg712", cohort="PC9", candidates=("nvp-bhg712", "dmso_vehicle")))
     assert ood.provenance == "measured_replay"
     assert "replay_out_of_data" in ood.ood_flags
+    assert ood.steps_trace[0].ood_flag == "replay_out_of_data"
     assert ood.trajectory_sha256 != in_data.trajectory_sha256
+
+
+def test_multistep_tpc1_cellgym_and_surrogate_fallback(monkeypatch: object) -> None:
+    import pytest
+
+    assert isinstance(monkeypatch, pytest.MonkeyPatch)
+    runner = LocalLabRunner()
+    proto = ProtocolSpec(
+        goal_summary="Test NVP-BHG712 on TPC-1",
+        cohort="TPC-1",
+        candidates=("NVP-BHG712", "dmso_vehicle"),
+        max_steps=4,
+    )
+    # Path 1: real optional cellgym.BioLabEnv if installed, or fallback otherwise
+    traj_real = runner.run(proto)
+    assert traj_real.provenance == "surrogate_sim"
+    assert len(traj_real.steps_trace) >= 2
+    assert traj_real.steps_trace[-1].action == "DECLARE_RESISTANT"
+    assert traj_real.declared_resistant is True
+
+    # Path 2: force fallback even when cellgym is installed locally
+    monkeypatch.setattr("cellgym_sovereign.lab.runner._has_optional_cellgym", lambda: False)
+    traj_fb = runner.run(proto)
+    assert traj_fb.provenance == "surrogate_sim"
+    assert len(traj_fb.steps_trace) == 3
+    assert traj_fb.steps_trace[-1].action == "DECLARE_RESISTANT"
 
 
 def test_agents_and_security_explainer_offline() -> None:
@@ -123,3 +152,62 @@ def test_cli_plan_offline_and_eval_dry_run(tmp_path: Path) -> None:
     assert report["cases_run"] == 14
     assert report["audit_chain_ok"] is True
     assert report["records"][-1]["verdict"] == "FLAGGED_MISMATCH"
+
+
+def test_budget_math_single_denominator_consistency(monkeypatch: object) -> None:
+    import pytest
+
+    assert isinstance(monkeypatch, pytest.MonkeyPatch)
+    runner = LocalLabRunner()
+
+    # 1. PC9 $500 cap: two $235 drug steps fit ($470 spent -> 6.0% saved); $120 vehicle control is halted cleanly.
+    pc9_500 = runner.run(
+        ProtocolSpec(
+            goal_summary="Test NVP-BHG712 vs crizotinib within $500",
+            cohort="PC9",
+            candidates=("NVP-BHG712", "crizotinib", "dmso_vehicle"),
+            budget_usd=500.0,
+        )
+    )
+    assert pc9_500.spent_usd == 470.0
+    assert pc9_500.spent_usd <= pc9_500.budget_usd
+    assert pc9_500.budget_saved_pct == 6.0
+    assert len(pc9_500.steps_trace) == 2
+    assert pc9_500.candidate_provenance["dmso_vehicle"] == "vehicle_control"
+
+    # 2. PC9 $3000 default: both steps execute ($355 spent -> 88.17% saved).
+    pc9_3k = runner.run(
+        ProtocolSpec(
+            goal_summary="Test crizotinib with control",
+            cohort="PC9",
+            candidates=("crizotinib", "dmso_vehicle"),
+            budget_usd=3000.0,
+        )
+    )
+    assert pc9_3k.spent_usd == 355.0
+    assert pc9_3k.budget_saved_pct == 88.17
+
+    # 3. Over-budget single step ($235 > $100 cap): 0.0% saved (never fake 92.17%).
+    pc9_over = runner.run(
+        ProtocolSpec(
+            goal_summary="Tiny cap overshoot test",
+            cohort="PC9",
+            candidates=("NVP-BHG712", "crizotinib"),
+            budget_usd=100.0,
+        )
+    )
+    assert pc9_over.spent_usd == 235.0
+    assert pc9_over.budget_saved_pct == 0.0
+    assert len(pc9_over.steps_trace) == 1
+
+    # 4. Surrogate fallback derives budget_saved_pct from the same protocol.budget_usd denominator.
+    monkeypatch.setattr("cellgym_sovereign.lab.runner._has_optional_cellgym", lambda: False)
+    for cohort in ("TPC-1", "B-CPAP"):
+        traj = runner.run(
+            ProtocolSpec(goal_summary=f"Test {cohort}", cohort=cohort, candidates=("NVP-BHG712", "dmso_vehicle"), budget_usd=3000.0)
+        )
+        expected_spent = round(sum(s.cost_usd for s in traj.steps_trace), 2)
+        expected_saved = round(max(0.0, min(100.0, ((traj.budget_usd - expected_spent) / traj.budget_usd) * 100.0)), 2)
+        assert traj.spent_usd == expected_spent
+        assert traj.budget_saved_pct == expected_saved
+        assert traj.spent_usd <= traj.budget_usd
