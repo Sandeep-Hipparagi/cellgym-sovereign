@@ -11,7 +11,7 @@ Just like `fastapi`, `pydantic`, `httpx`, `pyyaml`, `numpy`, or `gymnasium`, the
 
 | Dependency | License | Role |
 | :--- | :--- | :--- |
-| `cellgym>=0.3.0` (optional extra `[cellgym]`) | Apache 2.0 | Pre-existing external RL virtual lab simulator package (author's prior open-source release). Not vendored here; optionally imported at runtime by `src/cellgym_sovereign/lab/runner.py`. |
+| `cellgym>=0.3.0` (optional local wheel; not in `pyproject.toml` extras so PyPI/Vercel `uv lock` stays resolvable) | Apache 2.0 | Pre-existing external RL virtual lab simulator package (author's prior open-source release). Not vendored here; optionally detected at runtime via `importlib.util.find_spec("cellgym")` in `src/cellgym_sovereign/lab/runner.py`. |
 | `pydantic>=2.7.0` | MIT | Schema validation |
 | `httpx>=0.27.0` | BSD-3-Clause | HTTP client |
 | `pyyaml>=6.0.1` | MIT | Safe YAML parsing (`yaml.safe_load` only) |

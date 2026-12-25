@@ -115,8 +115,10 @@ def test_sse_stream_ttft_parsed(monkeypatch: pytest.MonkeyPatch) -> None:
             "data: [DONE]",
         ]
     )
+    seen_bodies: list[dict[str, Any]] = []
 
-    def handler(_req: httpx.Request) -> httpx.Response:
+    def handler(req: httpx.Request) -> httpx.Response:
+        seen_bodies.append(json.loads(req.content.decode("utf-8")))
         return httpx.Response(200, text=sse_body, headers={"content-type": "text/event-stream"})
 
     client = SarvamClient(_live_cfg(), transport=httpx.MockTransport(handler))
@@ -126,6 +128,10 @@ def test_sse_stream_ttft_parsed(monkeypatch: pytest.MonkeyPatch) -> None:
     assert res.ttft_ms is not None and res.ttft_ms >= 0.0
     assert res.tokens_in == 12 and res.tokens_out == 4
     assert client.last_result is res
+    # gemma4 contract: never send reasoning_effort or thinking fields; keep requested max_tokens.
+    assert "reasoning_effort" not in seen_bodies[0]
+    assert "thinking" not in seen_bodies[0]
+    assert seen_bodies[0]["max_tokens"] == 1024
 
 
 def test_eval_dotenv_loader_respects_existing_env(

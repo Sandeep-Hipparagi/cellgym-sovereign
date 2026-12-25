@@ -17,7 +17,7 @@
 | :--- | :--- | :--- | :--- |
 | **Multimodal Protocol Input** | Manual form entry | Unstructured English chat | **Vision 2.1** (`/doc-ai/v1/job/digitise`) PDF/image SOPs + **Saaras V4** (`codemix` + keyterms) → schema-bounded `ProtocolSpec` |
 | **Data Sovereignty (DPDP)** | Manual export controls | Raw matrices & SMILES sent abroad | **Split-Plane Sovereignty:** `PrivacyGate` redacts PII, secrets, SMILES & raw expression vectors **before** egress; defaults fail-closed to `CELLGYM_EGRESS_MODE=airgapped_only` |
-| **OOD & Provenance Honesty** | Notes rarely flag missing data | Confident guesses on unseen drugs | **Multi-step `steps[]` trajectory** (real `cellgym.BioLabEnv` when `[cellgym]` extra is installed, else deterministic `surrogate_sim`) + **per-candidate provenance** (`crizotinib` → `measured_replay` vs. `NVP-BHG712` → `replay_out_of_data`) |
+| **OOD & Provenance Honesty** | Notes rarely flag missing data | Confident guesses on unseen drugs | **Multi-step `steps[]` trajectory** (real `cellgym.BioLabEnv` when the optional `cellgym>=0.3.0` wheel is installed locally, else clean 3-step `surrogate_sim` fallback on Vercel/CI) + **per-candidate provenance** (`crizotinib` → `measured_replay` vs. `NVP-BHG712` → `replay_out_of_data`) |
 | **Hallucination Control** | Human spot-checks | Unverified prose summaries | Deterministic **EN / HI / KN Claim Verifier** (normalizes Devanagari `०–९` & Kannada `೦–೯` digits + transliterated caveats) + **stateless HMAC speech receipt** blocking TTS (`HTTP 403`) on unverified or clinical text |
 | **Security & Tamper Proofing** | Separate ad-hoc scanners | None built in | 5-family **`sovereign scan`** (SARIF 2.1.0) + **SHA-256 hash-chained audit ledger** + **Indus GitHub App** PR checks |
 

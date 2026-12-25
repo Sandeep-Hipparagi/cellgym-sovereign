@@ -59,7 +59,10 @@ _SURROGATE_PROFILES: dict[str, dict[str, Any]] = {
 
 
 def _has_optional_cellgym() -> bool:
-    return importlib.util.find_spec("cellgym") is not None
+    try:
+        return importlib.util.find_spec("cellgym") is not None
+    except (ImportError, ValueError):
+        return False
 
 
 class LocalLabRunner:

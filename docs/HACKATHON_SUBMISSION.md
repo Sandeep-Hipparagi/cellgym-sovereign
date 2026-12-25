@@ -35,6 +35,7 @@ Preclinical drug-screening teams face a bad tradeoff: stick to passive ELNs and 
 | Multimodal PDF / Speech smoke | `results/sarvam_eval/multimodal_smoke.json` | *Pending live run — `fixtures/sample_protocols/tpc1_preclinical_sop.pdf` ready* |
 | Offline dry-run pipeline sanity | `scripts/run_sarvam_eval.py --dry-run` | `14` cases OK, `audit_chain_ok=True` (`offline_stub_dry_run`; zero live latency claims) |
 | Deterministic fixture self-check | `fixtures/adversarial_bio_suite.jsonl` | 72 hand-authored regression cases (`24` privacy_gate, `32` scanner, `16` claim_verifier EN/HI/KN) — validates implementation logic, **not** general live-LLM recall |
+| Disclaimer-bypass regression fix | `scripts/run_multilingual_stress.py --dry-run` | Recall jumped `0.75` (`3` FN) → `1.0` (`12/12` TP, `0` FN across EN/HI/KN) after sentence-scoped clinical detection (`offline_stub_dry_run`) |
 | Demo pack audit ledger | `results/demos/demo_audit_ledger.jsonl` | Verified intact (`ok: true`, `8` hash-chained entries) |
 | Self-scan (`sovereign scan .`) | CI `sovereign-scan.yml` | `0` findings across repository (`PROV`/`CLIN`/`INJ`/`SEC`/`PRIV`, `--fail-on high`) |
 | Indus PR review link | `[INSERT_INDUS_PR_URL]` | Branch `feat/m5-core-live-eval` prepared for PR review |
