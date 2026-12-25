@@ -1,0 +1,12 @@
+# Synthetic Preclinical Assay Protocol (Vision 2.1 Ingest Fixture)
+
+> Preclinical research SOP only — not clinical, diagnostic, or treatment guidance.
+
+- Cohort: TPC-1 (papillary thyroid carcinoma cell line)
+- Primary Biomarker: GPNMB (targeted 50-gene panel)
+- Candidate Interventions: NVP-BHG712, Marimastat, dmso_vehicle (vehicle control)
+- Normalized Dose Range: 0.2 to 0.8
+- Assay Readout: TARGETED_PANEL_50
+- Assay Budget Cap (USD): 3000
+- Max Steps: 6
+- Stop Criterion: Declare resistance if killing stays stalled after verified panel readouts.

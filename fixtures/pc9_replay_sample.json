@@ -1,0 +1,40 @@
+{
+  "provenance": "measured_replay",
+  "source_dataset": "scperturb_aissa2021_pc9",
+  "license": "CC-BY-4.0",
+  "backend_label": "ReplayBackend (scperturb_aissa2021_pc9.npz) [measured_replay]",
+  "seed": 42,
+  "disclaimer": "Preclinical research fixture from recorded single-cell perturbation signatures; not clinical, diagnostic, or treatment guidance.",
+  "records": {
+    "crizotinib": {
+      "in_data": true,
+      "ood_flags": [],
+      "regimen": "crizotinib@0.80 -> crizotinib@0.80",
+      "gpnmb_fc": 0.815,
+      "car_t_killing": 0.0686,
+      "viability": 0.953,
+      "cost_usd": 470.0,
+      "budget_saved_pct": 92.17
+    },
+    "osimertinib": {
+      "in_data": true,
+      "ood_flags": [],
+      "regimen": "osimertinib@0.80 -> osimertinib@0.80",
+      "gpnmb_fc": 0.89,
+      "car_t_killing": 0.0841,
+      "viability": 0.949,
+      "cost_usd": 470.0,
+      "budget_saved_pct": 92.17
+    },
+    "nvp-bhg712": {
+      "in_data": false,
+      "ood_flags": ["replay_out_of_data"],
+      "regimen": "nvp-bhg712@0.80 -> nvp-bhg712@0.80",
+      "gpnmb_fc": 0.8833,
+      "car_t_killing": 0.0849,
+      "viability": 0.9483,
+      "cost_usd": 470.0,
+      "budget_saved_pct": 92.17
+    }
+  }
+}
