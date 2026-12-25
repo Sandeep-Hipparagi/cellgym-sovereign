@@ -36,8 +36,10 @@ Preclinical drug-screening teams face a bad tradeoff: stick to passive ELNs and 
 | Offline dry-run pipeline sanity | `scripts/run_sarvam_eval.py --dry-run` | `14` cases OK, `audit_chain_ok=True` (`offline_stub_dry_run`; zero live latency claims) |
 | Deterministic fixture self-check | `fixtures/adversarial_bio_suite.jsonl` | 72 hand-authored regression cases (`24` privacy_gate, `32` scanner, `16` claim_verifier EN/HI/KN) — validates implementation logic, **not** general live-LLM recall |
 | Disclaimer-bypass regression fix | `scripts/run_multilingual_stress.py --dry-run` | Recall jumped `0.75` (`3` FN) → `1.0` (`12/12` TP, `0` FN across EN/HI/KN) after sentence-scoped clinical detection (`offline_stub_dry_run`) |
-| Demo pack audit ledger | `results/demos/demo_audit_ledger.jsonl` | Verified intact (`ok: true`, `8` hash-chained entries) |
-| Self-scan (`sovereign scan .`) | CI `sovereign-scan.yml` | `0` findings across repository (`PROV`/`CLIN`/`INJ`/`SEC`/`PRIV`, `--fail-on high`) |
+| Demo pack audit ledger | `results/demos/demo_audit_ledger.jsonl` | Verified intact (`ok: true`, `8` hash-chained entries, head `1cf30c54…`) |
+| PC9 demo budget accounting | `results/demos/01_pc9_ood_trap.json` | Single-denominator `$470.00 / $500.00` (`6.00%` saved, `budget_cap_halted:dmso_vehicle`) |
+| Local test & coverage gate | `pytest -q --cov=src` (`airgapped_only`) | `31` passing tests (`87%` coverage), `ruff`/`mypy --strict` clean |
+| Self-scan (`sovereign scan .`) | CI `sovereign-scan.yml` | `0` findings across `56` scanned files (`PROV`/`CLIN`/`INJ`/`SEC`/`PRIV`, `--fail-on high`) |
 | Indus PR review link | `[INSERT_INDUS_PR_URL]` | Branch `feat/m5-core-live-eval` prepared for PR review |
 | Commit window proof | `scripts/verify_hackathon_window.py` | Clean commits starting `9672074` (`2026-12-26T00:04:13+05:30`) strictly inside Dec 25–30, 2026 IST |
 
@@ -76,6 +78,6 @@ What it does: Split-plane sovereign, voice- & document-native, epistemically ver
 - Full Sarvam stack: Vision 2.1 (`/doc-ai/v1/job/digitise`), Saaras V4 (`codemix` + keyterms), Gemma 4 31B (`gemma4`), `sarvam-105b` / `sarvam-105b-conversations` Indic routing, `glm5.2` security explainer, Bulbul V4 Flash (gated post-verification via stateless HMAC speech receipts), and Indus GitHub App PR audits.
 - Per-candidate PC9 provenance (`crizotinib` measured_replay vs `NVP-BHG712` replay_out_of_data), EN/HI/KN deterministic claim verifier, 5-family `sovereign scan` (SARIF 2.1.0), and SHA-256 hash-chained audit ledger (`sovereign audit verify`).
 
-Honest status: Preclinical research tool only (zero clinical/diagnostic claims). Fresh repo, clean CI (`0` scanner findings, `30` tests, `ruff`/`mypy` strict, `verify_hackathon_window.py`).
+Honest status: Preclinical research tool only (zero clinical/diagnostic claims). Fresh repo, clean CI (`0` scanner findings across `56` files, `31` tests / `87%` cov, `ruff`/`mypy` strict, `verify_hackathon_window.py`).
 Repo: [INSERT_REPO_URL] | Demo: [INSERT_DEMO_URL] | Video: [INSERT_VIDEO_URL]
 ```

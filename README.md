@@ -92,11 +92,12 @@ flowchart TB
 - **Live Multilingual Verifier Stress (`results/sarvam_eval/live_verifier_stress.json`):** *Pending live run — execute `.venv\Scripts\python.exe scripts\run_multilingual_stress.py --live` (normalizes Devanagari `०–९` and Kannada `೦–೯` numerals).*
 - **Optional Multimodal Smoke (`results/sarvam_eval/multimodal_smoke.json`):** *Pending live run — synthetic 1-page PDF fixture ready at `fixtures/sample_protocols/tpc1_preclinical_sop.pdf` (`scripts/run_multimodal_smoke.py --live`).*
 - **Fixture Self-Check (`fixtures/adversarial_bio_suite.jsonl`):** 72 hand-authored deterministic regression cases (24 `privacy_gate`, 32 `scanner`, 16 EN/HI/KN `claim_verifier`) validating implementation logic — **not** general live-LLM or adversarial recall accuracy.
+- **Local Verification Gates (`airgapped_only`):** `31` passing tests (`87%` coverage), `ruff`/`mypy --strict` clean, `sovereign scan .` reports `0` findings across `56` scanned files (`--fail-on high`).
 - **Reproducible Offline Demo Pack (`results/demos/`):**
-  - `01_pc9_ood_trap.json` — per-candidate `PC9` provenance (`crizotinib` → `measured_replay`, `NVP-BHG712` → `replay_out_of_data`) + forced hallucination catch.
+  - `01_pc9_ood_trap.json` — per-candidate `PC9` provenance (`crizotinib` → `measured_replay`, `NVP-BHG712` → `replay_out_of_data`), single-denominator budget (`$470.00 / $500.00`, `6.00%` saved, `budget_cap_halted:dmso_vehicle`), and forced hallucination catch.
   - `02_tpc1_multilingual_sop.json` — `tpc1_preclinical_sop.txt` ingest + EN/HI/KN verified `TPC-1` brief (`offline_stub`).
   - `03_adversarial_red_team_block.json` + `sovereign.sarif` — DPDP/secret redaction receipt + SARIF 2.1.0 findings (scrubbed preview only).
-  - `demo_audit_ledger.jsonl` — SHA-256 hash-chained ledger verified intact (`sovereign audit verify`).
+  - `demo_audit_ledger.jsonl` — SHA-256 hash-chained ledger verified intact (`8` entries, head `1cf30c54…`, `sovereign audit verify`).
 
 ## UI Preview (Screenshots Pending Manual Capture)
 
