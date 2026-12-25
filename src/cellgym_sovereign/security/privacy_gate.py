@@ -430,6 +430,15 @@ class PrivacyGate:
         )
         return sanitized, receipt
 
+    def redact_and_check(
+        self,
+        payload: Any,
+        *,
+        destination_url: str,
+    ) -> tuple[Any, RedactionReceipt]:
+        """Alias for :meth:`enforce_egress`: redact payload and enforce sovereignty gate."""
+        return self.enforce_egress(payload, destination_url=destination_url)
+
     def enforce_egress(
         self,
         payload: Any,

@@ -48,9 +48,20 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_plan = sub.add_parser(
         "plan",
-        help="Compile a preclinical ProtocolSpec from natural language (live client arrives Milestone 2).",
+        help="Compile ProtocolSpec, run local lab adapter, critique, verify EN/HI/KN brief, and log audit chain.",
     )
     p_plan.add_argument("goal", help="Natural-language research goal (EN/HI/KN).")
+    p_plan.add_argument("--lang", default="en", choices=("en", "hi", "kn"))
+    p_plan.add_argument("--mode", default="offline", choices=("offline", "live"))
+    p_plan.add_argument(
+        "--cohort",
+        default=None,
+        choices=("B-CPAP", "IHH-4", "TPC-1", "PC9", "random_blinded"),
+    )
+    p_plan.add_argument("--sop-file", default=None, help="Optional PDF/PNG/JPEG/TXT/MD SOP file for Vision 2.1 ingest.")
+    p_plan.add_argument("--out", default=None, help="Optional output JSON path.")
+    p_plan.add_argument("--ledger", default=None, help="Optional AuditLedger JSONL path.")
+    p_plan.add_argument("--speak", action="store_true", default=False, help="Synthesize verified brief via VoiceBridge TTS gate.")
 
     sub.add_parser(
         "serve",
@@ -112,6 +123,122 @@ def _cmd_verify_window() -> int:
     return 0
 
 
+def _cmd_plan(args: argparse.Namespace) -> int:
+    from cellgym_sovereign.lab.runner import LocalLabRunner
+    from cellgym_sovereign.sarvam.agents import (
+        EpistemicCritic,
+        MultilingualBriefWriter,
+        ProtocolPlanner,
+    )
+    from cellgym_sovereign.sarvam.client import SarvamClient, SarvamClientError
+    from cellgym_sovereign.sarvam.vision_ingest import DocumentIngestError, VisionIngestService
+    from cellgym_sovereign.sarvam.voice_bridge import UnverifiedSpeechBlockedError, VoiceBridge
+    from cellgym_sovereign.security.audit_ledger import AuditLedger, hash_json_artifact
+    from cellgym_sovereign.security.privacy_gate import EgressBlockedError
+
+    cfg = SovereignConfig.from_env()
+    if args.mode == "live":
+        missing = cfg.missing_live_env_vars()
+        if missing:
+            print(
+                f"error: live mode requires env vars: {', '.join(missing)}",
+                file=sys.stderr,
+            )
+            return 2
+
+    ledger = AuditLedger(args.ledger) if args.ledger else None
+    client = SarvamClient(cfg, audit_ledger=ledger, session_id="cli-plan")
+    goal_text: str = args.goal
+    sop_meta: dict[str, object] | None = None
+    if args.sop_file:
+        try:
+            ingested = VisionIngestService(cfg).ingest(args.sop_file, mode=args.mode)
+        except (DocumentIngestError, EgressBlockedError) as exc:
+            print(f"error: SOP ingest failed: {exc}", file=sys.stderr)
+            return 2
+        goal_text = f"{goal_text}\n{ingested.protocol.goal_summary}"
+        sop_meta = {
+            "source_path": ingested.source_path,
+            "mode": ingested.mode,
+            "job_status": ingested.job_status,
+            "source_block_ids": list(ingested.source_block_ids[:10]),
+        }
+
+    planner = ProtocolPlanner(client)
+    critic = EpistemicCritic(client)
+    writer = MultilingualBriefWriter(client)
+    runner = LocalLabRunner()
+
+    try:
+        protocol, planner_model, planner_mode = planner.plan(
+            goal_text,
+            language=args.lang,
+            cohort_hint=args.cohort,
+            mode=args.mode,
+        )
+        trajectory = runner.run(protocol)
+        critique = critic.critique(protocol, trajectory, mode=args.mode)
+        brief = writer.write(trajectory, language=args.lang, mode=args.mode)
+    except (EgressBlockedError, SarvamClientError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+
+    tts_out: dict[str, object] | None = None
+    if args.speak:
+        try:
+            lang_map = {"en": "en-IN", "hi": "hi-IN", "kn": "kn-IN"}
+            tts_res = VoiceBridge(cfg).synthesize(
+                brief.text,
+                verdict=brief.verdict,
+                language_code=lang_map.get(args.lang, "en-IN"),
+                mode=args.mode,
+            )
+            tts_out = tts_res.model_dump()
+        except UnverifiedSpeechBlockedError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 2
+
+    if ledger is not None:
+        ledger.record_interaction(
+            session_id="cli-plan",
+            request_hash=hash_json_artifact({"goal": args.goal, "cohort": args.cohort, "lang": args.lang}),
+            event_type="plan_completed",
+            trajectory_sha256=trajectory.trajectory_sha256,
+            claim_verdict=brief.verdict.status,
+            model_meta={"planner_model": planner_model, "backend_mode": planner_mode},
+        )
+
+    bundle = {
+        "disclaimer": (
+            "Preclinical research and experimental-prioritization output; "
+            "not clinical, diagnostic, or treatment guidance."
+        ),
+        "backend_mode": planner_mode,
+        "planner_model": planner_model,
+        "sop_ingest": sop_meta,
+        "protocol": protocol.model_dump(),
+        "trajectory": trajectory.model_dump(),
+        "critique": critique.model_dump(),
+        "brief": {
+            "text": brief.text,
+            "language": brief.language,
+            "model_slug": brief.model_slug,
+            "backend_mode": brief.backend_mode,
+        },
+        "claim_verdict": brief.verdict.to_dict(),
+        "tts": tts_out,
+    }
+    rendered = json.dumps(bundle, indent=2, ensure_ascii=False)
+    if args.out:
+        out_path = Path(args.out)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(rendered + "\n", encoding="utf-8")
+        print(f"Wrote {out_path}")
+    else:
+        print(rendered)
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -122,14 +249,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command == "verify-window":
         return _cmd_verify_window()
     if args.command == "plan":
-        cfg = SovereignConfig.from_env()
-        missing = cfg.missing_live_env_vars()
-        print(
-            "error: live Sarvam Token Factory planner lands in Milestone 2 "
-            f"(missing env: {', '.join(missing) or 'none'}).",
-            file=sys.stderr,
-        )
-        return 2
+        return _cmd_plan(args)
     if args.command == "serve":
         print("error: FastAPI editorial UI server lands in Milestone 3.", file=sys.stderr)
         return 2

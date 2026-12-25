@@ -19,3 +19,13 @@ All notable changes to `cellgym-sovereign` are documented here. Dates use IST (`
 - Added `verification/claim_verifier.py` (deterministic EN / HI / KN metric, cohort, backend provenance, OOD caveat, and clinical-claim verifier gating TTS playback).
 - Added `cli.py` (`sovereign scan`, `sovereign audit verify`, `sovereign verify-window`, plus explicit Milestone-2/3-pending `plan` and `serve`).
 - Added curated `fixtures/adversarial_bio_suite.jsonl` (72 cases), `fixtures/pc9_replay_sample.json`, `fixtures/sample_protocols/tpc1_preclinical_sop.txt`, and unit tests.
+
+### Added (Milestone 2 — Sarvam Full-Stack Integration, Offline-First)
+- Extended `config.py` and `.env.example` with verified Sarvam defaults (`gemma4`, `sarvam-105b`, `glm5.2`, `sarvam-105b-conversations`, `saaras:v4`, `/doc-ai/v1/job/digitise`, `bulbul-v4-flash`, `SARVAM_MAX_TOKENS_REASONING=4096`, configurable ZDR headers and INR tariff JSON).
+- Added `sarvam/client.py` (OpenAI-compatible client, `PrivacyGate.redact_and_check()` pre-egress, `reasoning_content` extraction, reasoning `max_tokens` floor, 429/5xx bounded retries, SSE TTFT timing, INR cost estimation, `offline_stub` provenance, `AuditLedger` receipts).
+- Added `sarvam/vision_ingest.py` (2-call `/doc-ai/v1/job/digitise` upload/submit/poll handling lowercase `"rejected"`, zip manifest/bbox/confidence extraction, 200 MB / 10-page / PII caps, and local text SOP parser).
+- Added `sarvam/voice_bridge.py` (`saaras:v4` 5 modes + bio keyterms + `transcript.partial` event parser; TTS synthesis gated strictly behind `ClaimVerdict.allow_tts_playback=True` with embargo-safe display labeling).
+- Added `sarvam/agents.py` (Devanagari/Kannada Indic router to `sarvam-105b`/`sarvam-105b-conversations`, `ProtocolPlanner`, `EpistemicCritic`, `SecurityExplainer`, `MultilingualBriefWriter`).
+- Added `lab/runner.py` (air-gapped local `PC9` replay + optional `cellgym>=0.3.0` + labeled `surrogate_sim` fallback).
+- Wired `sovereign plan` CLI command and added `scripts/run_sarvam_eval.py` (`--dry-run` default temp sanity vs. `--live` real timestamped receipts under `results/sarvam_eval/`).
+- Added mocked HTTP test suites (`test_sarvam_client.py`, `test_vision_ingest.py`, `test_voice_bridge.py`, `test_agents_and_runner.py`).
