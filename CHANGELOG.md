@@ -38,3 +38,9 @@ All notable changes to `cellgym-sovereign` are documented here. Dates use IST (`
 - Pinned `CELLGYM_EGRESS_MODE: airgapped_only` in `.github/workflows/ci.yml` and new `.github/workflows/sovereign-scan.yml` (SARIF 2.1.0 artifact + optional Code Scanning upload).
 - Added `docs/INDUS_WORKFLOW.md`, thin Vercel ASGI shim (`api/index.py`, `vercel.json`, `.vercelignore`, `requirements.txt`), `scripts/generate_demos.py`, and reproducible demo artifacts under `results/demos/`.
 - Added `tests/test_web_app.py` (pinned `airgapped_only`).
+
+### Added (Milestone 4 — Pre-Deploy Hardening, Submission Kit & Release Freeze)
+- Replaced in-memory speech cache with stateless `HMAC-SHA256` `speech_receipt` tokens (`CELLGYM_RECEIPT_SECRET` with ephemeral process-local dev warning) surviving Vercel multi-worker hops while rejecting tampered, expired, or spoofed `allow_tts_playback=true` requests (`HTTP 403`).
+- Hardened `api/index.py` import path (`parents[1] / "src"`) and `.vercelignore` (keeps `fixtures/` and `results/sarvam_eval/`, excludes `.venv/`, `tests/`, `docs/`, `scripts/`, `dist/`, `build/`, `results/_tmp*/`), smoke-tested cleanly from `%TEMP%` with `PYTHONPATH=""`.
+- Rewrote judge-ready `README.md` with honest eval status (`results/sarvam_eval/` pending `--live`), added `docs/HACKATHON_SUBMISSION.md` (pitch, 90s demo video script, manual screenshot checklist, Discord `#community-buildathons` blurb), and added embargo-safe `docs/LAUNCH_POSTS.md` (LinkedIn + X 4-post thread).
+- Expanded `tests/test_web_app.py` covering valid, tampered-text, tampered-signature, expired, and spoofed HMAC speech receipts.

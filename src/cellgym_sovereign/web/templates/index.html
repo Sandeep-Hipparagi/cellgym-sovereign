@@ -251,7 +251,7 @@ footer{margin-top:24px;border-top:1px solid var(--line);padding-top:10px;font-si
     parent.appendChild(box);
   }
 
-  var state={lang:"en",sopText:"",lastBrief:"",lastVerdict:null,lastSarif:null};
+  var state={lang:"en",sopText:"",lastBrief:"",lastVerdict:null,lastSpeechReceipt:null,lastSarif:null};
   var tabs=[document.getElementById("tabCopilot"),document.getElementById("tabScanner"),document.getElementById("tabAudit")];
   var panels=[document.getElementById("panelCopilot"),document.getElementById("panelScanner"),document.getElementById("panelAudit")];
 
@@ -387,6 +387,7 @@ footer{margin-top:24px;border-top:1px solid var(--line);padding-top:10px;font-si
       var v=d.claim_verdict;
       state.lastBrief=d.brief.text;
       state.lastVerdict=v;
+      state.lastSpeechReceipt=d.speech_receipt||null;
       var vPill=document.getElementById("verdictPill");
       vPill.textContent=v.status;
       vPill.className="pill "+(v.status==="VERIFIED"?"ok":"bad");
@@ -407,7 +408,7 @@ footer{margin-top:24px;border-top:1px solid var(--line);padding-top:10px;font-si
         dl.appendChild(el("div",{"class":"finding CRITICAL"},"Clinical gate: "+c));
       });
       document.getElementById("briefText").textContent=d.brief.text;
-      document.getElementById("btnSpeak").disabled=!v.allow_tts_playback;
+      document.getElementById("btnSpeak").disabled=!(v.allow_tts_playback&&state.lastSpeechReceipt);
       document.getElementById("ttsStatus").textContent="";
       document.getElementById("trajBackendPill").textContent=d.trajectory.backend+" · "+d.trajectory.provenance;
       var pKv=document.getElementById("protocolKv");
@@ -439,7 +440,7 @@ footer{margin-top:24px;border-top:1px solid var(--line);padding-top:10px;font-si
   document.getElementById("btnSpeak").addEventListener("click",function(){
     fetch("/api/copilot/speak",{
       method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({text:state.lastBrief,lang:state.lang,claim_verdict:state.lastVerdict})
+      body:JSON.stringify({text:state.lastBrief,lang:state.lang,speech_receipt:state.lastSpeechReceipt,claim_verdict:state.lastVerdict})
     }).then(function(r){return r.json().then(function(d){return {ok:r.ok,d:d};});})
     .then(function(res){
       var box=document.getElementById("ttsStatus");

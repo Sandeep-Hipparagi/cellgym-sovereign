@@ -4,10 +4,13 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import hmac
 import json
+import logging
 import os
+import secrets
 import tempfile
-import threading
+import time
 from collections.abc import Awaitable, Callable
 from pathlib import Path
 from typing import Any, Literal
@@ -35,7 +38,7 @@ from cellgym_sovereign.sarvam.voice_bridge import (
     UnverifiedSpeechBlockedError,
     VoiceBridge,
 )
-from cellgym_sovereign.schemas import EgressMode, LanguageCode
+from cellgym_sovereign.schemas import ClaimVerdict, EgressMode, LanguageCode
 from cellgym_sovereign.security.audit_ledger import (
     AuditLedger,
     hash_json_artifact,
@@ -49,12 +52,14 @@ from cellgym_sovereign.security.privacy_gate import (
 from cellgym_sovereign.security.scanner import ScanReport, scan_text
 from cellgym_sovereign.verification.claim_verifier import verify_brief
 
+_LOGGER = logging.getLogger(__name__)
 TEMPLATE_PATH = Path(__file__).resolve().parent / "templates" / "index.html"
 _CACHED_INDEX_HTML: str | None = (
     TEMPLATE_PATH.read_text(encoding="utf-8") if TEMPLATE_PATH.exists() else None
 )
-_REPO_ROOT = Path(__file__).resolve().parent.parent.parent.parent
+_REPO_ROOT = Path(__file__).resolve().parents[3]
 _MAX_WEB_UPLOAD_BYTES = 5 * 1024 * 1024
+SPEECH_RECEIPT_TTL_S = 900
 _CSP_HEADER = (
     "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
     "img-src 'self' data:; media-src 'self' blob: data:; connect-src 'self'; "
@@ -65,9 +70,9 @@ _PRECLINICAL_NOTE = (
     "not clinical, diagnostic, or treatment guidance."
 )
 
-# Server-side cache preventing callers from spoofing allow_tts_playback=True on /api/copilot/speak.
-_VERIFIED_SPEECH_LOCK = threading.Lock()
-_VERIFIED_SPEECH_HASHES: dict[str, str] = {}
+# Ephemeral process-local fallback secret when CELLGYM_RECEIPT_SECRET is unset (local single-process dev).
+_EPHEMERAL_SECRET = secrets.token_bytes(32)
+_WARNED_EPHEMERAL = False
 
 app = FastAPI(title="CellGym Sovereign", version=__version__)
 
@@ -89,11 +94,73 @@ def _brief_sha(text: str) -> str:
     return hashlib.sha256(text.strip().encode("utf-8")).hexdigest()
 
 
-def _register_verified_brief(text: str, lang: str) -> None:
-    with _VERIFIED_SPEECH_LOCK:
-        if len(_VERIFIED_SPEECH_HASHES) >= 256:
-            _VERIFIED_SPEECH_HASHES.pop(next(iter(_VERIFIED_SPEECH_HASHES)))
-        _VERIFIED_SPEECH_HASHES[_brief_sha(text)] = lang
+def _receipt_secret() -> bytes:
+    """Resolve stateless HMAC key from ``CELLGYM_RECEIPT_SECRET`` or ephemeral dev fallback."""
+    global _WARNED_EPHEMERAL
+    configured = os.getenv("CELLGYM_RECEIPT_SECRET", "").strip()
+    if configured:
+        return configured.encode("utf-8")
+    if not _WARNED_EPHEMERAL:
+        _LOGGER.warning(
+            "CELLGYM_RECEIPT_SECRET is unset; using ephemeral process-local secret "
+            "(configure CELLGYM_RECEIPT_SECRET for stateless multi-worker / Vercel deployments)."
+        )
+        _WARNED_EPHEMERAL = True
+    return _EPHEMERAL_SECRET
+
+
+def issue_speech_receipt(
+    text: str,
+    lang: str,
+    *,
+    ttl_s: int = SPEECH_RECEIPT_TTL_S,
+    now: float | None = None,
+) -> str:
+    """Sign a short-lived stateless HMAC-SHA256 receipt authorizing TTS for verified text."""
+    now_ts = time.time() if now is None else now
+    payload = {
+        "text_sha256": _brief_sha(text),
+        "lang": lang,
+        "exp": int(now_ts + ttl_s),
+        "allow_tts_playback": True,
+    }
+    raw = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    payload_b64 = base64.urlsafe_b64encode(raw).decode("ascii").rstrip("=")
+    sig = hmac.new(_receipt_secret(), payload_b64.encode("ascii"), hashlib.sha256).hexdigest()
+    return f"{payload_b64}.{sig}"
+
+
+def verify_speech_receipt(
+    receipt: str | None,
+    text: str,
+    *,
+    now: float | None = None,
+) -> tuple[bool, str | None]:
+    """Validate HMAC signature, expiry, and brief text digest in constant time."""
+    if not receipt or "." not in receipt:
+        return False, "missing_or_malformed_speech_receipt"
+    parts = receipt.split(".")
+    if len(parts) != 2:
+        return False, "missing_or_malformed_speech_receipt"
+    payload_b64, sig = parts
+    expected_sig = hmac.new(
+        _receipt_secret(), payload_b64.encode("ascii"), hashlib.sha256
+    ).hexdigest()
+    if not hmac.compare_digest(sig, expected_sig):
+        return False, "invalid_speech_receipt_signature"
+    padding = "=" * (-len(payload_b64) % 4)
+    try:
+        payload = json.loads(base64.urlsafe_b64decode(payload_b64 + padding).decode("utf-8"))
+    except (ValueError, UnicodeDecodeError):
+        return False, "unreadable_speech_receipt"
+    if not isinstance(payload, dict) or payload.get("allow_tts_playback") is not True:
+        return False, "speech_not_authorized"
+    now_ts = time.time() if now is None else now
+    if int(payload.get("exp", 0)) < int(now_ts):
+        return False, "speech_receipt_expired"
+    if payload.get("text_sha256") != _brief_sha(text):
+        return False, "speech_text_mismatch"
+    return True, None
 
 
 @app.middleware("http")
@@ -129,6 +196,7 @@ class SopUploadRequest(BaseModel):
 class SpeakRequest(BaseModel):
     text: str = Field(..., min_length=1, max_length=10000)
     lang: LanguageCode = "en"
+    speech_receipt: str | None = Field(default=None, max_length=1024)
     claim_verdict: dict[str, Any] | None = None
 
 
@@ -159,6 +227,7 @@ def health() -> dict[str, Any]:
         "egress_mode": cfg.egress_mode,
         "sarvam_mode": "live" if live_ready else "offline_stub",
         "tts_display_name": cfg.tts_display_name,
+        "receipt_mode": "configured_secret" if os.getenv("CELLGYM_RECEIPT_SECRET", "").strip() else "ephemeral_dev",
         "audit_chain_ok": audit_ok,
         "live_eval_present": live_eval_present,
         "disclaimer": _PRECLINICAL_NOTE,
@@ -244,8 +313,11 @@ def copilot_run(req: CopilotRunRequest) -> dict[str, Any]:
     else:
         verdict = brief_res.verdict
 
-    if verdict.allow_tts_playback and verdict.status == "VERIFIED":
-        _register_verified_brief(brief_text, req.lang)
+    speech_receipt: str | None = (
+        issue_speech_receipt(brief_text, req.lang)
+        if verdict.allow_tts_playback and verdict.status == "VERIFIED"
+        else None
+    )
 
     ledger.record_interaction(
         session_id="web-copilot",
@@ -276,6 +348,7 @@ def copilot_run(req: CopilotRunRequest) -> dict[str, Any]:
             "backend_mode": brief_res.backend_mode,
         },
         "claim_verdict": verdict.to_dict(),
+        "speech_receipt": speech_receipt,
         "tts_display_name": cfg.tts_display_name,
     }
 
@@ -302,7 +375,12 @@ def copilot_sop_upload(req: SopUploadRequest) -> dict[str, Any]:
         target.write_bytes(raw_bytes)
         mode: Literal["offline", "live"] = (
             "live"
-            if (suffix in {".pdf", ".png", ".jpg", ".jpeg"} and cfg.vision_base_url and cfg.has_api_key and cfg.egress_mode == "sovereign_token_factory")
+            if (
+                suffix in {".pdf", ".png", ".jpg", ".jpeg"}
+                and cfg.vision_base_url
+                and cfg.has_api_key
+                and cfg.egress_mode == "sovereign_token_factory"
+            )
             else "offline"
         )
         try:
@@ -322,28 +400,27 @@ def copilot_sop_upload(req: SopUploadRequest) -> dict[str, Any]:
 @app.post("/api/copilot/speak")
 def copilot_speak(req: SpeakRequest) -> dict[str, Any]:
     cfg = SovereignConfig.from_env()
-    # Ignore any caller-supplied claim_verdict; require server-side verification cache match.
-    with _VERIFIED_SPEECH_LOCK:
-        cached_lang = _VERIFIED_SPEECH_HASHES.get(_brief_sha(req.text))
-    if cached_lang is None:
+    # Ignore any caller-supplied claim_verdict; require a valid server-signed HMAC speech_receipt.
+    ok, reason = verify_speech_receipt(req.speech_receipt, req.text)
+    if not ok:
         raise HTTPException(
             status_code=403,
-            detail="Speech playback blocked: text has no verified server-side ClaimVerdict receipt.",
+            detail=f"Speech playback blocked ({reason}): a valid server-signed ClaimVerdict receipt is required.",
         )
-    # Double-check clinical safety gate on text before speech output.
+
+    # Defense-in-depth preclinical safety scan.
     clin_findings = [
-        f for f in scan_text(req.text, virtual_path="brief.txt", source_kind="report")
+        f
+        for f in scan_text(req.text, virtual_path="brief.txt", source_kind="report")
         if f.rule_id in {"CLIN-001", "CLIN-002"}
     ]
     if clin_findings:
         raise HTTPException(status_code=403, detail="Speech playback blocked: clinical claim detected.")
 
-    from cellgym_sovereign.schemas import ClaimVerdict
-
     server_verdict = ClaimVerdict(
         status="VERIFIED",
         language=req.lang,
-        verified_fields=("server_cache",),
+        verified_fields=("hmac_speech_receipt",),
         discrepancies=(),
         missing_caveats=(),
         clinical_triggers=(),
