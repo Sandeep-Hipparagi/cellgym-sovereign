@@ -233,7 +233,14 @@ def index() -> HTMLResponse:
         "img-src 'self' data:; media-src 'self' blob: data:; connect-src 'self'; "
         "object-src 'none'; base-uri 'none'; frame-ancestors 'self'"
     )
-    return HTMLResponse(html, headers={"Content-Security-Policy": csp})
+    return HTMLResponse(
+        html,
+        headers={
+            "Content-Security-Policy": csp,
+            "Cache-Control": "no-store",
+            "CDN-Cache-Control": "no-store",
+        },
+    )
 
 
 @app.get("/api/health")

@@ -253,3 +253,23 @@ def test_bug013_parse_optional_tariffs_rejects_bad_values() -> None:
     raw = json.dumps({"ok": [10.0, 20.0], "neg": [-1.0, 5.0], "nan": ["NaN", 1.0], "bad": ["x", 2]})
     parsed = _parse_optional_tariffs(raw)
     assert parsed == {"ok": (10.0, 20.0)}
+
+
+def test_root_html_no_store_and_matching_csp_nonce() -> None:
+    import re
+
+    client = TestClient(app)
+    r1 = client.get("/")
+    r2 = client.get("/")
+    assert r1.status_code == 200 and r2.status_code == 200
+    assert r1.headers.get("cache-control") == "no-store"
+    assert r1.headers.get("cdn-cache-control") == "no-store"
+
+    m1 = re.search(r"script-src 'nonce-([^']+)'", r1.headers["content-security-policy"])
+    m2 = re.search(r"script-src 'nonce-([^']+)'", r2.headers["content-security-policy"])
+    assert m1 is not None and m2 is not None
+    n1, n2 = m1.group(1), m2.group(1)
+    assert n1 != n2
+    assert f'<script nonce="{n1}">' in r1.text
+    assert f'<script nonce="{n2}">' in r2.text
+    assert r1.text.count("<script") == 1
