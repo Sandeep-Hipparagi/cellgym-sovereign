@@ -87,14 +87,21 @@ def _parse_sse_stream(lines: list[str], t0: float) -> tuple[str, str | None, flo
             chunk = json.loads(data_str)
         except ValueError:
             continue
+        if not isinstance(chunk, dict):
+            continue
         usage = chunk.get("usage")
         if isinstance(usage, dict):
-            tokens_in = int(usage.get("prompt_tokens", tokens_in))
-            tokens_out = int(usage.get("completion_tokens", tokens_out))
-        choices = chunk.get("choices") or []
-        if not choices:
+            if usage.get("prompt_tokens") is not None:
+                tokens_in = int(usage["prompt_tokens"])
+            if usage.get("completion_tokens") is not None:
+                tokens_out = int(usage["completion_tokens"])
+        raw_choices = chunk.get("choices")
+        choices = raw_choices if isinstance(raw_choices, list) else []
+        if not choices or not isinstance(choices[0], dict):
             continue
-        delta = choices[0].get("delta") or {}
+        delta = choices[0].get("delta")
+        if not isinstance(delta, dict):
+            continue
         text_chunk = delta.get("content")
         reason_chunk = delta.get("reasoning_content")
         if (text_chunk or reason_chunk) and ttft_ms is None:
@@ -310,14 +317,26 @@ class SarvamClient:
                         data = resp.json()
                     except ValueError as exc:
                         raise SarvamClientError("Sarvam chat returned non-JSON response.") from exc
-                    choices = data.get("choices") or []
-                    msg = (choices[0].get("message") or {}) if choices else {}
+                    if not isinstance(data, dict):
+                        raise SarvamClientError("Sarvam chat returned unexpected non-object JSON payload.")
+                    raw_choices = data.get("choices")
+                    if not isinstance(raw_choices, list) or not raw_choices or not isinstance(raw_choices[0], dict):
+                        raise SarvamClientError("Sarvam chat response missing valid choices[0] object.")
+                    first_choice = raw_choices[0]
+                    msg = first_choice.get("message")
+                    if not isinstance(msg, dict):
+                        raise SarvamClientError("Sarvam chat response missing choices[0].message object.")
                     content = str(msg.get("content") or "")
+                    if not content and first_choice.get("finish_reason") == "length":
+                        raise SarvamClientError(
+                            "Sarvam chat truncated at finish_reason='length' with empty content; raise max_tokens."
+                        )
                     raw_reason = msg.get("reasoning_content")
                     reasoning_content = str(raw_reason) if raw_reason else None
-                    usage = data.get("usage") or {}
-                    tokens_in = int(usage.get("prompt_tokens", 0))
-                    tokens_out = int(usage.get("completion_tokens", 0))
+                    raw_usage = data.get("usage")
+                    usage = raw_usage if isinstance(raw_usage, dict) else {}
+                    tokens_in = int(usage.get("prompt_tokens") or 0)
+                    tokens_out = int(usage.get("completion_tokens") or 0)
 
                 est_cost = self.config.estimate_chat_cost_inr(model_slug, tokens_in, tokens_out)
                 self._log_audit(

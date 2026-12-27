@@ -84,6 +84,10 @@ class LocalLabRunner:
 
     def _run_pc9_replay(self, protocol: ProtocolSpec) -> TrajectorySummary:
         records: dict[str, Any] = self._pc9_data.get("records", {})
+        if not records:
+            raise FileNotFoundError(
+                f"PC9 replay fixture missing or empty at {self._pc9_path}; refusing to fabricate measured_replay metrics."
+            )
         primary_candidates = [c for c in protocol.candidates if c.lower() != "dmso_vehicle"]
         queried = primary_candidates[0] if primary_candidates else "crizotinib"
         lookup = records.get(queried.lower())

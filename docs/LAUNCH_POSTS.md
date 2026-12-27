@@ -24,7 +24,7 @@ How the split-plane architecture works:
   - Stateless `HMAC-SHA256` speech receipts refusing **Bulbul V4 Flash** playback (`HTTP 403`) on unverified or clinical-flagged text.
   - 5-family `sovereign scan` emitting SARIF 2.1.0 into GitHub Actions + **Sarvam Indus** PR reviews, plus a SHA-256 hash-chained audit ledger (`sovereign audit verify`).
 
-Honest status: `[INSERT_LIVE_METRICS — pending live Token Factory eval or exact measured TTFT/latency from results/sarvam_eval/eval_results.json]`. Local gates: `52` passing tests (`88%` coverage), `0` scanner findings across `100` files (`airgapped_only`). Fixture self-checks validate deterministic logic only; surrogate profiles are explicitly labeled `surrogate_sim`.
+Honest status: `[INSERT_LIVE_METRICS — pending live Token Factory eval or exact measured TTFT/latency from results/sarvam_eval/eval_results.json]`. Tracked CI gates: `56` passing tests (`89%` coverage), `0` scanner findings across `58` tracked files (`airgapped_only`). Fixture self-checks validate deterministic logic only; surrogate profiles are explicitly labeled `surrogate_sim`.
 
 *Preclinical research and experimental-prioritization tool only — not clinical, diagnostic, or patient-treatment guidance.*
 

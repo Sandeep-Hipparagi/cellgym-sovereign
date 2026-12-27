@@ -20,10 +20,10 @@ flowchart TB
     subgraph Sarvam["India Sovereign Plane (Sarvam AI · ISO 27001 / SOC 2 Type II · ZDR)"]
         Vision["Vision 2.1 Extract API"]
         STT["Saaras V4 Realtime STT"]
-        Planner["Gemma 4 31B (~0.40s TTFT / ~313 tok/s)"]
-        Critic["DeepSeek V4.1 Flash 1017 (~0.50s TTFT)"]
-        Explainer["GLM 5.3 Flash (~0.72s TTFT)"]
-        Synth["Sarvam 105B (EN / HI / KN Briefs)"]
+        Planner["gemma4 (Gemma 4 31B · ProtocolSpec)"]
+        Critic["sarvam-105b (configurable: DeepSeek V4.1 Flash)"]
+        Explainer["glm5.2 (configurable: GLM 5.3 Flash)"]
+        Synth["sarvam-105b / sarvam-105b-conversations (EN / HI / KN)"]
         TTS["Bulbul V4 Flash / optional Sarvam's latest TTS model"]
     end
 
@@ -65,9 +65,9 @@ flowchart TB
 | :--- | :--- | :--- | :--- | :--- |
 | Document Ingest | Vision 2.1 Extract API | `fixtures/sample_protocols/` | Redact PII first, then extract -> `ProtocolSpec` | Sanitized PDF only |
 | Voice Input | Saaras V4 STT (`codemix`, `keyterm`) | Spoken queries (`GPNMB`, `TPC-1`, `crizotinib`, `osimertinib`) | Stream transcript -> `PrivacyGate` -> planner | Redacted audio/text only |
-| Protocol Planner | Gemma 4 31B (Token Factory) | Redacted hypothesis/SOP JSON | Compiles Pydantic `ProtocolSpec` (bounded doses/steps/budget) | India ZDR API |
-| Epistemic Critic | DeepSeek V4.1 Flash 1017 | Protocol + trajectory summary | Flags missing `dmso_vehicle`, overclaiming, unflagged OOD | India ZDR API |
-| Security Explainer | GLM 5.3 Flash (Token Factory) | Redacted rule IDs + sanitized snippets | Explains findings & suggests remediation patches | India ZDR API |
+| Protocol Planner | `gemma4` (Gemma 4 31B, Token Factory) | Redacted hypothesis/SOP JSON | Compiles Pydantic `ProtocolSpec` (bounded doses/steps/budget) | India ZDR API |
+| Epistemic Critic | `sarvam-105b` (env-configurable: DeepSeek V4.1 Flash 1017) | Protocol + trajectory summary | Flags missing `dmso_vehicle`, overclaiming, unflagged OOD | India ZDR API |
+| Security Explainer | `glm5.2` (env-configurable: GLM 5.3 Flash) | Redacted rule IDs + sanitized snippets | Explains findings & suggests remediation patches | India ZDR API |
 | Simulation / Replay | Local runner (`cellgym>=0.3.0` optional) | `fixtures/pc9_replay_sample.json` + surrogate `thyroid_gpnmb` | Strictly local / air-gapped | Zero raw row egress |
 | Multilingual Brief | Sarvam 105B | Verified trajectory summary JSON | EN / HI / KN preclinical SOP briefs | India ZDR API |
 | Voice Output | Bulbul V4 Flash / optional `"Sarvam's latest TTS model"` | Post-verifier text only | Blocks unverified or clinical outputs | Post-verifier only |

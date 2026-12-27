@@ -21,6 +21,7 @@ htmlcov/
 results/_tmp/
 results/_tmp_*/
 artifacts/qa_preflight/
+artifacts/audit_deep/
 artifacts/*.mp4
 artifacts/*.wav
 *.log

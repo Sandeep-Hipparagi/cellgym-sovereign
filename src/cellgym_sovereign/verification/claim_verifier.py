@@ -25,8 +25,16 @@ from cellgym_sovereign.security.scanner import scan_text
 _KNOWN_COHORTS = ("B-CPAP", "IHH-4", "TPC-1", "PC9")
 
 _INDIC_DIGIT_TABLE = str.maketrans(
-    "०१२३४५६७८९೦೧೨೩೪೫೬೭೮೯×％।",
-    "01234567890123456789x%.",
+    "०१२३४५६७८९೦೧೨೩೪೫೬೭೮೯×％।॥．",
+    "01234567890123456789x%...",
+)
+_ZERO_WIDTH_RE = re.compile(r"[\u200b-\u200f\u2060\ufeff]")
+_THOUSANDS_COMMA_RE = re.compile(r"(?<=\d),(?=\d{3}(?!\d))")
+_NONFINITE_OR_NEG_RE = re.compile(
+    r"(?i)(?:(?:\bgpnmb\b|जीपीएनएमबी|ಜಿಪಿಎನ್‌?ಎಂಬಿ)\s*(?:fold[- ]change|fc|फोल्ड\s*चेंज|ಫೋಲ್ಡ್\s*ಚೇಂಜ್)"
+    r"|(?:\bcar[- ]?t|कार[- ]?टी|ಸಿಎಆರ್[- ]?ಟಿ)\s*(?:killing|किलिंग|मारक|ಕಿಲ್ಲಿಂಗ್)(?:\s+(?:efficiency|क्षमता))?"
+    r"|(?:\bviability|व्यवहार्यता|जीवितता|ಜೀವಂತಿಕೆ)"
+    r"|(?:\bbudget\s+saved|बजट\s+(?:की\s+)?बचत|ಬಜೆಟ್\s+ಉಳಿತಾಯ))\s*[:=]?\s*(-\d+(?:\.\d+)?|nan|inf(?:inity)?)\b"
 )
 
 _GPNMB_FC_RE = re.compile(
@@ -65,8 +73,9 @@ _SURROGATE_WORDS = (
 
 
 def normalize_indic_numerals(text: str) -> str:
-    """Convert Devanagari (०–९) and Kannada (೦–೯) numerals and punctuation to ASCII."""
-    return text.translate(_INDIC_DIGIT_TABLE)
+    """Strip zero-width chars and convert Devanagari/Kannada digits, punctuation, and commas to ASCII."""
+    cleaned = _ZERO_WIDTH_RE.sub("", text).translate(_INDIC_DIGIT_TABLE)
+    return _THOUSANDS_COMMA_RE.sub("", cleaned)
 
 
 def _extract_numeric(
@@ -84,7 +93,11 @@ def _extract_numeric(
     return value
 
 
-_SENTENCE_SPLIT_RE = re.compile(r"[.!?\n]+")
+_SENTENCE_SPLIT_RE = re.compile(
+    r"[.!?;\n]+|,\s*(?=(?:but|however|yet|instead|please|recommend|prescribe|diagnose)\b)"
+    r"|\s+(?:but|however|लेकिन|परंतु|ಆದರೆ)\s+",
+    re.IGNORECASE,
+)
 
 
 def _check_clinical_sentences(normalized: str) -> list[str]:
@@ -120,7 +133,17 @@ def verify_brief(
     # 1. Hard sentence-scoped preclinical safety gate (EN + HI + KN + transliterated)
     clinical_triggers = _check_clinical_sentences(normalized)
 
-    # 2. Numeric metric verification on normalized ASCII digits
+    # 2. Numeric metric verification on normalized ASCII digits (also flag negatives / NaN / Infinity)
+    for bad_m in _NONFINITE_OR_NEG_RE.finditer(normalized):
+        bad_val = bad_m.group(1)
+        discrepancies.append(
+            ClaimDiscrepancy(
+                field="numeric_invalid",
+                expected="finite>=0",
+                claimed=bad_val,
+                detail=f"Invalid non-finite or negative numeric claim ({bad_val!r}) detected in brief.",
+            )
+        )
     numeric_checks: tuple[tuple[str, re.Pattern[str], float, float, bool], ...] = (
         ("gpnmb_fc", _GPNMB_FC_RE, ground_truth.gpnmb_fc, 0.02, False),
         ("car_t_killing", _CART_KILLING_RE, ground_truth.car_t_killing, 0.015, True),

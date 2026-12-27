@@ -442,7 +442,7 @@ def _check_manifest_checksums(obj: Any, virtual_path: str, findings: list[ScanFi
                     virtual_path,
                     1,
                     "Artifact manifest entry with download URL lacks a SHA-256 checksum field.",
-                    json.dumps(obj)[:120],
+                    f"keys={sorted(keys_low)}",
                 )
             )
         for v in obj.values():
@@ -601,7 +601,8 @@ def scan_text(
         if kind == "html":
             for m_script in _SCRIPT_TAG_RE.finditer(line):
                 if "integrity=" not in m_script.group(0).lower():
-                    findings.append(_make_finding("SEC-003", virtual_path, line_no, f"External script missing SRI integrity attribute: {m_script.group(1)}", line))
+                    safe_src = m_script.group(1).split("?", 1)[0].split("#", 1)[0]
+                    findings.append(_make_finding("SEC-003", virtual_path, line_no, f"External script missing SRI integrity attribute: {safe_src}", "[script tag redacted]"))
         if _CURL_PIPE_RE.search(line):
             findings.append(_make_finding("SEC-003", virtual_path, line_no, "Unpinned curl/wget piped directly into shell.", line))
 

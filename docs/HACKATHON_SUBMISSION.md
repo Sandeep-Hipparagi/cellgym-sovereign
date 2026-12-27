@@ -38,8 +38,8 @@ Preclinical drug-screening teams face a bad tradeoff: stick to passive ELNs and 
 | Disclaimer-bypass regression fix | `scripts/run_multilingual_stress.py --dry-run` | Recall jumped `0.75` (`3` FN) → `1.0` (`12/12` TP, `0` FN across EN/HI/KN) after sentence-scoped clinical detection (`offline_stub_dry_run`) |
 | Demo pack audit ledger | `results/demos/demo_audit_ledger.jsonl` | Verified intact (`ok: true`, `8` hash-chained entries, head `1cf30c54…`) |
 | PC9 demo budget accounting | `results/demos/01_pc9_ood_trap.json` | Single-denominator `$470.00 / $500.00` (`6.00%` saved, `budget_cap_halted:dmso_vehicle`) |
-| Local test & coverage gate | `pytest -q --cov=src` (`airgapped_only`) | `52` passing tests (`88%` coverage on `src/`), `ruff`/`mypy` clean |
-| Self-scan (`sovereign scan .`) | CI `sovereign-scan.yml` | `0` findings across `100` scanned files (`PROV`/`CLIN`/`INJ`/`SEC`/`PRIV`, `--fail-on high`) |
+| Tracked CI test & coverage gate | `pytest -q --cov=src` (`airgapped_only`) | `56` passing tracked tests (`89%` coverage on `src/`), `ruff`/`mypy src` strict clean (`65` local incl. untracked experimental tests) |
+| Self-scan (`sovereign scan .`) | CI `sovereign-scan.yml` | `0` findings across `58` tracked scannable files (`PROV`/`CLIN`/`INJ`/`SEC`/`PRIV`, `--fail-on high`) |
 | Indus PR review link | `[INSERT_INDUS_PR_URL]` | Branch `feat/m5-core-live-eval` prepared for PR review |
 | Commit window proof | `scripts/verify_hackathon_window.py` | Clean commits starting `9672074` (`2026-12-26T00:04:13+05:30`) strictly inside Dec 25–30, 2026 IST |
 
@@ -71,6 +71,6 @@ What it does: Split-plane sovereign, voice- & document-native, epistemically ver
 - Full Sarvam stack: Vision 2.1 (`/doc-ai/v1/job/digitise`), Saaras V4 (`codemix` + keyterms), Gemma 4 31B (`gemma4`), `sarvam-105b` / `sarvam-105b-conversations` Indic routing, `glm5.2` security explainer, Bulbul V4 Flash (gated post-verification via stateless HMAC speech receipts), and Indus GitHub App PR audits.
 - Per-candidate PC9 provenance (`crizotinib` measured_replay vs `NVP-BHG712` replay_out_of_data), EN/HI/KN deterministic claim verifier, 5-family `sovereign scan` (SARIF 2.1.0), and SHA-256 hash-chained audit ledger (`sovereign audit verify`).
 
-Honest status: Preclinical research tool only (zero clinical/diagnostic claims). Fresh repo, clean CI (`0` scanner findings across `100` files, `52` tests / `88%` cov, `ruff`/`mypy` clean, `verify_hackathon_window.py`). Live Token Factory eval & real Checkpoint 3 notes updated only once genuinely run.
+Honest status: Preclinical research tool only (zero clinical/diagnostic claims). Fresh repo, clean CI (`0` scanner findings across `58` tracked files, `56` tracked tests / `89%` cov, `ruff`/`mypy src` strict clean, `verify_hackathon_window.py`). Live Token Factory eval & real Checkpoint 3 notes updated only once genuinely run.
 Repo: [INSERT_REPO_URL] | Demo: [INSERT_DEMO_URL] | Video: [INSERT_VIDEO_URL]
 ```

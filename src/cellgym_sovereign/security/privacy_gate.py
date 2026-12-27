@@ -106,6 +106,16 @@ _SECRET_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ),
     (
         "API_SECRET",
+        re.compile(
+            r"(?<![A-Za-z0-9_-])eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}(?![A-Za-z0-9_-])"
+        ),
+    ),
+    (
+        "API_SECRET",
+        re.compile(r"(?i)\b(?:Bearer(?:%20|\s+)|Basic\s+)[A-Za-z0-9._~+/=-]{12,}"),
+    ),
+    (
+        "API_SECRET",
         re.compile(r"(?i)\bBearer\s+[A-Za-z0-9\-._~+/]{16,}=*"),
     ),
 )
@@ -200,12 +210,19 @@ def _is_numeric_scalar(value: Any) -> bool:
     return isinstance(value, (int, float)) and not isinstance(value, bool)
 
 
+_ZERO_WIDTH_RE = re.compile(r"[\u200b-\u200f\u2060\ufeff]")
+_JSON_ESCAPE_RE = re.compile(r"\\[nrt]")
+_INDIC_TO_ASCII_DIGITS = str.maketrans("०१२३४५६७८९೦೧೨೩೪೫೬೭೮೯", "01234567890123456789")
+
+
 def _is_smiles_token(token: str, allowlist: frozenset[str]) -> bool:
     cleaned = token.strip(".,:;!?()[]{}")
     candidate = token.rstrip(".,:;!?")
     if candidate in allowlist or cleaned in allowlist:
         return False
     if len(candidate) < 15:
+        return False
+    if _JSON_ESCAPE_RE.search(candidate):
         return False
     if "://" in candidate or candidate.startswith(("/", "-", "sk-", "sk_", "ghp_", "hf_", "AKIA", "AIza")):
         return False
@@ -302,16 +319,30 @@ class PrivacyGate:
         )
 
     def _redact_string(self, text: str, counts: Counter[str]) -> str:
-        out = text
+        # Strip invisible zero-width formatting characters used to evade redaction regexes.
+        out = _ZERO_WIDTH_RE.sub("", text)
         for label, pattern in _SECRET_PATTERNS:
             out, n = pattern.subn(f"[REDACTED:{label}]", out)
             if n:
                 counts[label] += n
 
-        for label, pattern in PII_PATTERNS:
-            out, n = pattern.subn(f"[REDACTED:{label}]", out)
-            if n:
-                counts[label] += n
+        # Normalize Devanagari/Kannada digits only when checking PII patterns on a shadow pass.
+        pii_input = out.translate(_INDIC_TO_ASCII_DIGITS)
+        if pii_input != out:
+            shadow = pii_input
+            hit_indic_pii = False
+            for label, pattern in PII_PATTERNS:
+                shadow, n = pattern.subn(f"[REDACTED:{label}]", shadow)
+                if n:
+                    counts[label] += n
+                    hit_indic_pii = True
+            if hit_indic_pii:
+                out = shadow
+        else:
+            for label, pattern in PII_PATTERNS:
+                out, n = pattern.subn(f"[REDACTED:{label}]", out)
+                if n:
+                    counts[label] += n
 
         out, vec_n = _TEXT_VECTOR_RE.subn("[REDACTED:RAW_EXPRESSION_MATRIX]", out)
         if vec_n:

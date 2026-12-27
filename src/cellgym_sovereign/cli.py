@@ -255,7 +255,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _cmd_plan(args)
     if args.command == "serve":
         try:
-            import uvicorn  # type: ignore[import-not-found]
+            import importlib
+
+            uvicorn = importlib.import_module("uvicorn")
         except ImportError:
             print(
                 "error: uvicorn is not installed; install with `uv pip install -e .[web]`.",

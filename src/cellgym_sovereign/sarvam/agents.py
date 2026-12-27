@@ -144,8 +144,12 @@ class ProtocolPlanner:
         except ValueError:
             return local_draft.model_copy(update={"planner_mode": "live_token_factory"}), result.model_slug, result.backend_mode
 
-        # Guardrail enforcement: reject unknown drug IDs & clamp bounds strictly.
-        raw_cands = raw.get("candidates") if isinstance(raw, dict) else None
+        # Guardrail enforcement: reject unknown drug IDs, non-finite budgets, and clamp bounds strictly.
+        if not isinstance(raw, dict):
+            return local_draft.model_copy(update={"planner_mode": "live_token_factory"}), result.model_slug, result.backend_mode
+        import math
+
+        raw_cands = raw.get("candidates")
         filtered: list[str] = []
         if isinstance(raw_cands, list):
             for c in raw_cands:
@@ -155,14 +159,24 @@ class ProtocolPlanner:
         if not filtered:
             filtered = list(local_draft.candidates)
 
+        try:
+            raw_budget = float(raw.get("budget_usd", local_draft.budget_usd))
+            safe_budget = max(100.0, min(20000.0, raw_budget)) if math.isfinite(raw_budget) else local_draft.budget_usd
+        except (TypeError, ValueError):
+            safe_budget = local_draft.budget_usd
+        try:
+            safe_steps = max(1, min(12, int(raw.get("max_steps", local_draft.max_steps))))
+        except (TypeError, ValueError):
+            safe_steps = local_draft.max_steps
+
         merged = {
             **local_draft.model_dump(),
             "goal_summary": str(raw.get("goal_summary") or local_draft.goal_summary)[:500],
             "language": language,
             "cohort": raw.get("cohort") if raw.get("cohort") in {"B-CPAP", "IHH-4", "TPC-1", "PC9", "random_blinded"} else local_draft.cohort,
             "candidates": tuple(filtered[:8]),
-            "budget_usd": max(100.0, min(20000.0, float(raw.get("budget_usd", local_draft.budget_usd)))),
-            "max_steps": max(1, min(12, int(raw.get("max_steps", local_draft.max_steps)))),
+            "budget_usd": safe_budget,
+            "max_steps": safe_steps,
             "planner_mode": "live_token_factory",
             "preclinical_only": True,
         }
