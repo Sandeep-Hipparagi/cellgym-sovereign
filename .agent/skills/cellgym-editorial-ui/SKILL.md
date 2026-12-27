@@ -38,6 +38,6 @@ Apply alongside `apple-design` and `modern-web-guidance` whenever editing `src/c
 
 ## 4. Security, Honesty & Bundle Hard Limits
 - Strictly **`< 48 KB`** total for `index.html`, zero external CDN scripts/fonts, zero `.innerHTML` (`document.createElement` + `textContent` only).
-- Strict CSP (`default-src 'self'`), `:focus-visible` outlines, `ArrowLeft`/`ArrowRight`/`Home`/`End` tab nav, `prefers-reduced-motion` guard, responsive down to `375px` mobile and `1440px` desktop with zero horizontal overflow on page body (wrap tables in `overflow-x: auto`).
+- Strict CSP (`default-src 'self'`, per-response nonce `script-src 'nonce-...'` with `Cache-Control: no-store` / `CDN-Cache-Control: no-store` on `GET /`), `:focus-visible` outlines, `ArrowLeft`/`ArrowRight`/`Home`/`End` tab nav, `prefers-reduced-motion` guard, responsive down to `375px` mobile and `1440px` desktop with zero horizontal overflow on page body (wrap tables in `overflow-x: auto`).
 - Never mix two different demo fixtures inside one state without a clear per-card fixture source tag.
 - Preclinical research disclaimer visible near top fold; zero clinical claims; embargo-safe TTS label (`Bulbul V4 Flash` or `"Sarvam's latest TTS model"` only).
