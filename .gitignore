@@ -20,6 +20,9 @@ htmlcov/
 # Local scratch outputs
 results/_tmp/
 results/_tmp_*/
+artifacts/qa_preflight/
+artifacts/*.mp4
+artifacts/*.wav
 *.log
 
 # OS / editors

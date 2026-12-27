@@ -62,3 +62,18 @@ All notable changes to `cellgym-sovereign` are documented here. Dates use IST (`
 - Applied the editorial Swiss-lab design system (`93352e4`) and `.agent/skills/cellgym-editorial-ui/SKILL.md`, fixing single-denominator `PC9` budget accounting (`$470.00 / $500.00`, `6.00%` saved, `budget_cap_halted:dmso_vehicle`).
 - Synced doc counts and ledger hashes (`31` passing tests / `87%` coverage, `56` scanned files / `0` findings, `demo_audit_ledger.jsonl` `8` entries / head `1cf30c54…`) across `README.md` and `docs/HACKATHON_SUBMISSION.md` while keeping live Token Factory metrics strictly pending.
 - Added 3 UI micro-fixes in `src/cellgym_sovereign/web/templates/index.html`: appended ` · halted (cap)` on `budget_cap_halted:<name>` candidate provenance chips, updated `PC9` `COHORT` sublabel to `replay fixture (mixed)` when `replay_out_of_data` is present, and styled `input[type="file"]::file-selector-button` to match editorial tonal buttons.
+
+## [0.1.0] - 2026-12-27
+
+### Added & Fixed (Milestone 8 — Pre-Flight UX, Indic Parity, Surface B Archive & Final Assets)
+- **Surface A UX fixes (`src/cellgym_sovereign/web/templates/index.html`, `48,986 / 49,152` bytes, `0` `.innerHTML`, `0` external CDNs):**
+  - Added plain-English preclinical mission line, 3-step Start Here guide, and compact glossary (`PC9`, `TPC-1`, `GPNMB`, `OOD`, `HMAC`, `SARIF`, `ZDR`, `offline_stub`) inside cold-start `#receiptBox`; tightened vertical spacing so all 3 CTAs sit above the fold at `1280×720`.
+  - Fixed `PC9` trajectory table clipping (`COST / LEFT` `0px` overflow at `1440×900`), wrapped `nav[role="tablist"]` and `.seg.cohorts` below `560px` (`0px` mobile clipping at `375×812`), and added `aria-controls` to all 3 tabs.
+  - Replaced misleading `blocked (preview_only)` pill with `local preview · no egress`, added an amber note clarifying PrivacyGate vs. Tab 2 Scanner rule scope, switched unlocked `#btnSpeak` copy to `Verified · Ready to speak`, distinguished `0` vs. `—` in Tab 3 telemetry columns, and added input-numeral tooltip on Claim Verifier heading.
+- **Indic linguistic fixes (`src/cellgym_sovereign/sarvam/agents.py` + regression tests):**
+  - Restored `"not biological evidence"` (`ಜೈವಿಕ ಸಾಕ್ಷ್ಯವಲ್ಲ.`) in Kannada `surrogate_sim` briefs and replaced Hindi `व्यवहार्यता` ("feasibility") with `कोशिका जीवितता` ("cell viability") with consistent colon and `।` punctuation; added unit tests in `tests/test_agents_and_runner.py` and `tests/test_claim_verifier.py`.
+- **Hygiene & experimental Surface B archive:**
+  - Updated `.gitignore` (`artifacts/qa_preflight/`, `artifacts/*.mp4`, `artifacts/*.wav`) and `.vercelignore` (`artifacts/`, `sovereign_brain/`); added `sovereign_brain/README.md` archiving Surface B as experimental local-only prototype with known defects transparently listed.
+- **Assets, video spec & unified docs:**
+  - Captured verified `1440×900` screenshots under `docs/assets/` (`copilot-pc9-ood-verifier.png`, `scanner-adversarial-sarif.png`, `audit-ledger-benchmarks.png`) and authored `docs/FINAL_VIDEO_SCRIPT.md` (`82s` blueprint addressing V2 loudness/pacing/caption findings).
+  - Synced `README.md`, `docs/HACKATHON_SUBMISSION.md`, `docs/LAUNCH_POSTS.md`, and `index.html` trust strip to verified metrics (`52` passing tests, `88%` coverage on `src/`, `0` scanner findings across `100` files, `demo_audit_ledger.jsonl` `8` entries intact). Live Token Factory eval and real Checkpoint 3 human notes remain honestly pending.

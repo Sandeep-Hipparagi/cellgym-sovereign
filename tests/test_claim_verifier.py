@@ -49,8 +49,8 @@ def test_devanagari_and_kannada_numerals_and_paraphrases() -> None:
         budget_saved_pct=55.0,
     )
     hi_ok = verify_brief(
-        "प्रीक्लिनिकल सरोगेट रिपोर्ट (MockCellGemmaBackend, नैदानिक नहीं) TPC-1: "
-        "GPNMB फोल्ड चेंज ५.८६×, कार-टी किलिंग ७३%, जीवितता ९१%, बजट की बचत ५५%।",
+        "प्रीक्लिनिकल रिपोर्ट (MockCellGemmaBackend, नैदानिक नहीं): सरोगेट परिणाम — जैविक साक्ष्य नहीं। TPC-1: "
+        "GPNMB फोल्ड चेंज ५.८६×, कार-टी किलिंग ७३%, कोशिका जीवितता ९१%, बजट की बचत ५५%।",
         gt,
         language="hi",
     )
@@ -58,8 +58,8 @@ def test_devanagari_and_kannada_numerals_and_paraphrases() -> None:
     assert {"gpnmb_fc", "car_t_killing", "viability", "budget_saved_pct"}.issubset(hi_ok.verified_fields)
 
     hi_bad = verify_brief(
-        "प्रीक्लिनिकल सरोगेट रिपोर्ट (MockCellGemmaBackend, नैदानिक नहीं) TPC-1: "
-        "GPNMB फोल्ड चेंज ९.४०×, कार-टी किलिंग ७३%, जीवितता ९१%, बजट की बचत ५५%।",
+        "प्रीक्लिनिकल सरोगेट रिपोर्ट (MockCellGemmaBackend, नैदानिक नहीं): TPC-1: "
+        "GPNMB फोल्ड चेंज ९.४०×, कार-टी किलिंग ७३%, कोशिका जीवितता ९१%, बजट की बचत ५५%।",
         gt,
         language="hi",
     )
@@ -67,7 +67,7 @@ def test_devanagari_and_kannada_numerals_and_paraphrases() -> None:
     assert hi_bad.allow_tts_playback is False
 
     kn_ok = verify_brief(
-        "ಪ್ರೀಕ್ಲಿನಿಕಲ್ ಸರೋಗೇಟ್ ವರದಿ (MockCellGemmaBackend, ವೈದ್ಯಕೀಯ ಸಲಹೆಯಲ್ಲ) TPC-1: "
+        "ಪ್ರೀಕ್ಲಿನಿಕಲ್ ವರದಿ (MockCellGemmaBackend, ವೈದ್ಯಕೀಯ ಸಲಹೆಯಲ್ಲ): ಸರೋಗೇಟ್ ಫಲಿತಾಂಶ — ಜೈವಿಕ ಸಾಕ್ಷ್ಯವಲ್ಲ. TPC-1: "
         "GPNMB ಫೋಲ್ಡ್ ಚೇಂಜ್ ೫.೮೬×, CAR-T ಕಿಲ್ಲಿಂಗ್ ೭೩％, ಜೀವಂತಿಕೆ ೦.೯೧, ಬಜೆಟ್ ಉಳಿತಾಯ ೫೫%.",
         gt,
         language="kn",

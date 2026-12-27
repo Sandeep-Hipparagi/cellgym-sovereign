@@ -92,21 +92,22 @@ flowchart TB
 - **Live Multilingual Verifier Stress (`results/sarvam_eval/live_verifier_stress.json`):** *Pending live run — execute `.venv\Scripts\python.exe scripts\run_multilingual_stress.py --live` (normalizes Devanagari `०–९` and Kannada `೦–೯` numerals).*
 - **Optional Multimodal Smoke (`results/sarvam_eval/multimodal_smoke.json`):** *Pending live run — synthetic 1-page PDF fixture ready at `fixtures/sample_protocols/tpc1_preclinical_sop.pdf` (`scripts/run_multimodal_smoke.py --live`).*
 - **Fixture Self-Check (`fixtures/adversarial_bio_suite.jsonl`):** 72 hand-authored deterministic regression cases (24 `privacy_gate`, 32 `scanner`, 16 EN/HI/KN `claim_verifier`) validating implementation logic — **not** general live-LLM or adversarial recall accuracy.
-- **Local Verification Gates (`airgapped_only`):** `31` passing tests (`87%` coverage), `ruff`/`mypy --strict` clean, `sovereign scan .` reports `0` findings across `56` scanned files (`--fail-on high`).
+- **Local Verification Gates (`airgapped_only`):** `52` passing tests (`88%` coverage on `src/`), `ruff`/`mypy --strict` clean, `sovereign scan .` reports **`0` findings across `100` scanned files** (0 CRITICAL / 0 HIGH / 0 MEDIUM / 0 LOW; `--fail-on high`).
+- **Experimental Prototype Note:** `sovereign_brain/` is kept locally as an archived experimental prototype excluded from Vercel via `.vercelignore`; see [`sovereign_brain/README.md`](sovereign_brain/README.md) for known defects. Flagship judging/deployment uses `src/cellgym_sovereign/web/`.
+- **Checkpoint 3 (Stranger Test):** *Pending genuine human session (`automated_persona_qa` pre-flight audits under `artifacts/qa_preflight/` are git-ignored and explicitly not human tests).*
 - **Reproducible Offline Demo Pack (`results/demos/`):**
   - `01_pc9_ood_trap.json` — per-candidate `PC9` provenance (`crizotinib` → `measured_replay`, `NVP-BHG712` → `replay_out_of_data`), single-denominator budget (`$470.00 / $500.00`, `6.00%` saved, `budget_cap_halted:dmso_vehicle`), and forced hallucination catch.
-  - `02_tpc1_multilingual_sop.json` — `tpc1_preclinical_sop.txt` ingest + EN/HI/KN verified `TPC-1` brief (`offline_stub`).
+  - `02_tpc1_multilingual_sop.json` — `tpc1_preclinical_sop.txt` ingest + EN/HI/KN verified `TPC-1` brief (`offline_stub`; Hindi uses `कोशिका जीवितता`, Kannada includes `ಜೈವಿಕ ಸಾಕ್ಷ್ಯವಲ್ಲ`).
   - `03_adversarial_red_team_block.json` + `sovereign.sarif` — DPDP/secret redaction receipt + SARIF 2.1.0 findings (scrubbed preview only).
   - `demo_audit_ledger.jsonl` — SHA-256 hash-chained ledger verified intact (`8` entries, head `1cf30c54…`, `sovereign audit verify`).
 
-## UI Preview (Screenshots Pending Manual Capture)
+## UI Preview (`1440×900`, `airgapped_only`)
 
-<!-- Pending manual capture (Playwright not installed in .venv):
-  1. docs/assets/copilot-pc9-ood-verifier.png
-  2. docs/assets/scanner-adversarial-sarif.png
-  3. docs/assets/audit-ledger-benchmarks.png
--->
-See [docs/HACKATHON_SUBMISSION.md](docs/HACKATHON_SUBMISSION.md#6-manual-screenshot-checklist) for the exact 3 captures to add before final public announcement.
+| Tab 1 — PC9 OOD Trap & Hallucination Diff | Tab 2 — Adversarial Scanner & SARIF | Tab 3 — Audit Ledger & Benchmarks |
+| :---: | :---: | :---: |
+| ![PC9 OOD and verifier diff](docs/assets/copilot-pc9-ood-verifier.png) | ![Adversarial scanner findings](docs/assets/scanner-adversarial-sarif.png) | ![Audit ledger and benchmarks](docs/assets/audit-ledger-benchmarks.png) |
+
+See [docs/FINAL_VIDEO_SCRIPT.md](docs/FINAL_VIDEO_SCRIPT.md) for the `60–85s` mastered demo blueprint (`loudnorm=I=-16:TP=-1.5:LRA=9`, lower-third captions).
 
 ## Quickstart
 

@@ -104,6 +104,19 @@ def test_agents_and_security_explainer_offline() -> None:
         assert brief.verdict.allow_tts_playback is True
         assert brief.model_slug == "sarvam-105b"
 
+    # Verify Indic domain terminology, non-biological caveat parity, and punctuation on surrogate_sim TPC-1.
+    tpc1_traj = runner.run(ProtocolSpec(goal_summary="Test NVP-BHG712 on TPC-1", cohort="TPC-1", candidates=("NVP-BHG712", "dmso_vehicle")))
+    hi_brief = writer.write(tpc1_traj, language="hi", mode="offline")
+    assert "कोशिका जीवितता" in hi_brief.text and "व्यवहार्यता" not in hi_brief.text
+    assert "जैविक साक्ष्य नहीं।" in hi_brief.text and "%।" in hi_brief.text
+    assert "नैदानिक नहीं):" in hi_brief.text
+    assert hi_brief.verdict.status == "VERIFIED" and hi_brief.verdict.allow_tts_playback is True
+
+    kn_brief = writer.write(tpc1_traj, language="kn", mode="offline")
+    assert "ಜೈವಿಕ ಸಾಕ್ಷ್ಯವಲ್ಲ." in kn_brief.text and "ಸರೋಗೇಟ್ ಫಲಿತಾಂಶ" in kn_brief.text
+    assert "ವೈದ್ಯಕೀಯ ಸಲಹೆಯಲ್ಲ):" in kn_brief.text
+    assert kn_brief.verdict.status == "VERIFIED" and kn_brief.verdict.allow_tts_playback is True
+
     fake_secret = "hf_" + "0" * 24
     findings = scan_text(f"token: {fake_secret}\n", virtual_path="leak.yaml", source_kind="yaml")
     exp = explainer.explain(findings, mode="offline")

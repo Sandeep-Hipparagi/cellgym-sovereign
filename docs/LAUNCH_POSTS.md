@@ -24,13 +24,13 @@ How the split-plane architecture works:
   - Stateless `HMAC-SHA256` speech receipts refusing **Bulbul V4 Flash** playback (`HTTP 403`) on unverified or clinical-flagged text.
   - 5-family `sovereign scan` emitting SARIF 2.1.0 into GitHub Actions + **Sarvam Indus** PR reviews, plus a SHA-256 hash-chained audit ledger (`sovereign audit verify`).
 
-Honest status: `[INSERT_LIVE_METRICS — e.g., pending live Token Factory eval or exact measured TTFT/latency from results/sarvam_eval/eval_results.json]`. Fixture self-checks validate deterministic logic only; surrogate profiles are explicitly labeled `surrogate_sim`.
+Honest status: `[INSERT_LIVE_METRICS — pending live Token Factory eval or exact measured TTFT/latency from results/sarvam_eval/eval_results.json]`. Local gates: `52` passing tests (`88%` coverage), `0` scanner findings across `100` files (`airgapped_only`). Fixture self-checks validate deterministic logic only; surrogate profiles are explicitly labeled `surrogate_sim`.
 
 *Preclinical research and experimental-prioritization tool only — not clinical, diagnostic, or patient-treatment guidance.*
 
 Repo: `[INSERT_REPO_URL]`
 Demo: `[INSERT_DEMO_URL]`
-90s Walkthrough: `[INSERT_VIDEO_URL]`
+~80s Walkthrough: `[INSERT_VIDEO_URL]`
 
 #SarvamAI #BuildInPublic #SovereignAI #ComputationalBiology #DPDP #OpenSource #AISecurity
 
@@ -43,7 +43,7 @@ Built **CellGym Sovereign** (`v0.1.0`, Apache 2.0) fresh during the @sarvamai Ye
 
 Raw matrices, secrets & DPDP-style PII stay local. Only redacted metadata hits India-hosted Sarvam APIs.
 
-Repo: `[INSERT_REPO_URL]` | 90s demo: `[INSERT_VIDEO_URL]`
+Repo: `[INSERT_REPO_URL]` | ~80s demo: `[INSERT_VIDEO_URL]`
 
 **Post 2/4**
 Under the hood:

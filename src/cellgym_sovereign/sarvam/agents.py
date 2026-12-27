@@ -286,17 +286,17 @@ class MultilingualBriefWriter:
         ood_str = ", ".join(t.ood_flags)
         if language == "hi":
             caveat = " सरोगेट परिणाम — जैविक साक्ष्य नहीं।" if t.provenance == "surrogate_sim" else ""
-            ood_part = f" चेतावनी: {ood_str}." if ood_str else ""
+            ood_part = f" चेतावनी: {ood_str}।" if ood_str else ""
             return (
-                f"प्रीक्लिनिकल रिपोर्ट ({t.backend}, नैदानिक नहीं){caveat} {t.cohort}: "
+                f"प्रीक्लिनिकल रिपोर्ट ({t.backend}, नैदानिक नहीं):{caveat} {t.cohort}: "
                 f"GPNMB FC {t.gpnmb_fc:.3f}x, CAR-T किलिंग {t.car_t_killing:.4f}, "
-                f"व्यवहार्यता {t.viability:.4f}, बजट बचत {t.budget_saved_pct:.2f}%.{ood_part}"
+                f"कोशिका जीवितता {t.viability:.4f}, बजट बचत {t.budget_saved_pct:.2f}%।{ood_part}"
             )
         if language == "kn":
-            caveat = " ಸರೋಗೇಟ್ ಫಲಿತಾಂಶ." if t.provenance == "surrogate_sim" else ""
+            caveat = " ಸರೋಗೇಟ್ ಫಲಿತಾಂಶ — ಜೈವಿಕ ಸಾಕ್ಷ್ಯವಲ್ಲ." if t.provenance == "surrogate_sim" else ""
             ood_part = f" ಎಚ್ಚರಿಕೆ: {ood_str}." if ood_str else ""
             return (
-                f"ಪ್ರೀಕ್ಲಿನಿಕಲ್ ವರದಿ ({t.backend}, ವೈದ್ಯಕೀಯ ಸಲಹೆಯಲ್ಲ){caveat} {t.cohort}: "
+                f"ಪ್ರೀಕ್ಲಿನಿಕಲ್ ವರದಿ ({t.backend}, ವೈದ್ಯಕೀಯ ಸಲಹೆಯಲ್ಲ):{caveat} {t.cohort}: "
                 f"GPNMB FC {t.gpnmb_fc:.3f}x, CAR-T ಕಿಲ್ಲಿಂಗ್ {t.car_t_killing:.4f}, "
                 f"ಜೀವಂತಿಕೆ {t.viability:.4f}, ಬಜೆಟ್ ಉಳಿತಾಯ {t.budget_saved_pct:.2f}%.{ood_part}"
             )
