@@ -3,6 +3,7 @@
   "source_dataset": "scperturb_aissa2021_pc9",
   "license": "CC-BY-4.0",
   "backend_label": "ReplayBackend (scperturb_aissa2021_pc9.npz) [measured_replay]",
+  "reference_budget_usd": 6000.0,
   "seed": 42,
   "disclaimer": "Preclinical research fixture from recorded single-cell perturbation signatures; not clinical, diagnostic, or treatment guidance.",
   "records": {

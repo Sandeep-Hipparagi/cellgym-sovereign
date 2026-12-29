@@ -2,7 +2,7 @@
 
 > Strict guardrails observed: preclinical research disclaimer included, honest provenance labels (`measured_replay` / `surrogate_sim` / `live_token_factory` vs. `offline_stub`), and embargo-safe TTS naming (`Bulbul V4 Flash` or `"Sarvam's latest TTS model"` only — zero preview codenames or private URLs).
 
-Replace `[INSERT_REPO_URL]`, `[INSERT_DEMO_URL]`, `[INSERT_VIDEO_URL]`, and `[INSERT_LIVE_METRICS]` (only after running `scripts/run_sarvam_eval.py --live`) before publishing.
+Replace `[INSERT_DEMO_URL]`, `[INSERT_VIDEO_URL]`, and `[INSERT_LIVE_METRICS]` (only after running `scripts/run_sarvam_eval.py --live`) before publishing.
 
 ---
 
@@ -17,20 +17,20 @@ How the split-plane architecture works:
 - **India Sovereign Sarvam Plane:**
   - **Vision 2.1** (`/doc-ai/v1/job/digitise`) parses preclinical SOPs into schema-bounded `ProtocolSpec` JSON.
   - **Saaras V4** (`codemix` + bio keyterms) supports multilingual bench queries.
-  - **Indic-aware routing** sends English structured planning to `gemma4`, security explanation to `glm5.2`, and Hindi/Kannada/code-mixed workflows to `sarvam-105b` / `sarvam-105b-conversations`.
+  - **Indic-aware routing** sends English structured planning to `gemma4`, security explanation to `glm5.2` (configurable for GLM 5.3 Flash), critique to `sarvam-105b` (configurable for DeepSeek V4.1 Flash 1017), and Hindi/Kannada/code-mixed workflows to `sarvam-105b` / `sarvam-105b-conversations`.
 - **Epistemic Verification & Security:**
   - Per-candidate `PC9` provenance (`crizotinib` → `measured_replay`, `NVP-BHG712` → `replay_out_of_data`).
   - Deterministic EN/HI/KN claim verifier comparing every numeric claim and OOD caveat against ground-truth JSON.
   - Stateless `HMAC-SHA256` speech receipts refusing **Bulbul V4 Flash** playback (`HTTP 403`) on unverified or clinical-flagged text.
   - 5-family `sovereign scan` emitting SARIF 2.1.0 into GitHub Actions + **Sarvam Indus** PR reviews, plus a SHA-256 hash-chained audit ledger (`sovereign audit verify`).
 
-Honest status: `[INSERT_LIVE_METRICS — e.g., pending live Token Factory eval or exact measured TTFT/latency from results/sarvam_eval/eval_results.json]`. Fixture self-checks validate deterministic logic only; surrogate profiles are explicitly labeled `surrogate_sim`.
+Honest status: `[INSERT_LIVE_METRICS — pending live Token Factory eval or exact measured TTFT/latency from results/sarvam_eval/eval_results.json]`. Tracked CI gates: `58` passing tests (`89%` coverage), `0` scanner findings across `60` tracked scannable files (incl. `.env.example`; `59` suffix-only; `airgapped_only`). Fixture self-checks validate deterministic logic only; surrogate profiles are explicitly labeled `surrogate_sim`.
 
 *Preclinical research and experimental-prioritization tool only — not clinical, diagnostic, or patient-treatment guidance.*
 
-Repo: `[INSERT_REPO_URL]`
+Repo: https://github.com/Sandeep-Hipparagi/cellgym-sovereign
 Demo: `[INSERT_DEMO_URL]`
-90s Walkthrough: `[INSERT_VIDEO_URL]`
+~80s Walkthrough: `[INSERT_VIDEO_URL]`
 
 #SarvamAI #BuildInPublic #SovereignAI #ComputationalBiology #DPDP #OpenSource #AISecurity
 
@@ -43,7 +43,7 @@ Built **CellGym Sovereign** (`v0.1.0`, Apache 2.0) fresh during the @sarvamai Ye
 
 Raw matrices, secrets & DPDP-style PII stay local. Only redacted metadata hits India-hosted Sarvam APIs.
 
-Repo: `[INSERT_REPO_URL]` | 90s demo: `[INSERT_VIDEO_URL]`
+Repo: https://github.com/Sandeep-Hipparagi/cellgym-sovereign | ~80s demo: `[INSERT_VIDEO_URL]`
 
 **Post 2/4**
 Under the hood:

@@ -30,6 +30,7 @@ def test_editorial_ui_headers_size_xss_and_accessibility() -> None:
     assert "ArrowRight" in html and "ArrowLeft" in html
     assert ":focus-visible" in html
     assert "speech_receipt" in html
+    assert "stepsTableBody" in html and "budgetBarFill" in html
     assert "cdn." not in html.lower() and "unpkg." not in html.lower()
 
     client = TestClient(app)
@@ -84,6 +85,7 @@ def test_copilot_provenance_hallucination_and_stateless_hmac_speech_gate() -> No
     assert d_ok["egress_notice"] is not None
     assert d_ok["candidate_provenance"]["crizotinib"] == "measured_replay"
     assert d_ok["candidate_provenance"]["NVP-BHG712"] == "replay_out_of_data"
+    assert isinstance(d_ok["steps"], list) and len(d_ok["steps"]) >= 2
     assert d_ok["claim_verdict"]["status"] == "VERIFIED"
     receipt = d_ok["speech_receipt"]
     assert isinstance(receipt, str) and "." in receipt

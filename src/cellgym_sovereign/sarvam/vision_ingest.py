@@ -76,17 +76,48 @@ def _estimate_pdf_pages(raw_bytes: bytes) -> int:
     return max(1, count)
 
 
+_MAX_ZIP_MEMBER_BYTES = 10 * 1024 * 1024
+_MAX_ZIP_TOTAL_BYTES = 25 * 1024 * 1024
+
+
+def _validate_download_url(download_url: str, submit_url: str) -> tuple[str, bool]:
+    """Validate Vision 2.1 download_url against SSRF; return ``(url, same_origin_for_auth)``."""
+    from urllib.parse import urlparse
+
+    from cellgym_sovereign.config import extract_https_host
+
+    dl_host = extract_https_host(download_url)
+    if not dl_host:
+        raise DocumentIngestError(
+            "Vision 2.1 download_url blocked: must be a public HTTPS URL with no userinfo or private/loopback IP."
+        )
+    sub_parsed = urlparse(submit_url)
+    sub_host = (sub_parsed.hostname or "").lower()
+    same_origin = bool(sub_host and dl_host == sub_host and sub_parsed.scheme.lower() == "https")
+    return download_url.strip(), same_origin
+
+
 def _extract_blocks_from_zip(zip_bytes: bytes) -> tuple[DocumentBlock, ...]:
     blocks: list[DocumentBlock] = []
     try:
         with zipfile.ZipFile(io.BytesIO(zip_bytes)) as zf:
             names = [n for n in zf.namelist() if not n.startswith("__") and ".." not in n]
+            total_uncompressed = 0
+            for info in zf.infolist():
+                if info.file_size > _MAX_ZIP_MEMBER_BYTES:
+                    raise DocumentIngestError("Document AI output zip member exceeds 10 MB safety limit.")
+                total_uncompressed += info.file_size
+                if total_uncompressed > _MAX_ZIP_TOTAL_BYTES:
+                    raise DocumentIngestError("Document AI output zip exceeds 25 MB total extracted size limit.")
             manifest_name = next((n for n in names if n.lower().endswith("manifest.json")), None)
             if manifest_name is None:
                 manifest_name = next((n for n in names if n.lower().endswith(".json")), None)
             if manifest_name is None:
                 raise DocumentIngestError("Document AI output zip missing manifest JSON.")
-            manifest = json.loads(zf.read(manifest_name).decode("utf-8"))
+            raw_manifest = zf.read(manifest_name)
+            if len(raw_manifest) > _MAX_ZIP_MEMBER_BYTES:
+                raise DocumentIngestError("Document AI manifest exceeds 10 MB safety limit.")
+            manifest = json.loads(raw_manifest.decode("utf-8"))
             raw_blocks = manifest.get("blocks") or []
             if not raw_blocks and isinstance(manifest.get("pages"), list):
                 for page_obj in manifest["pages"]:
@@ -322,8 +353,10 @@ class VisionIngestService:
             if not download_url:
                 raise DocumentIngestError("Vision 2.1 completed job missing download_url.")
 
-            r_zip = http.get(download_url, headers=headers)
-            if r_zip.status_code >= 400:
+            safe_dl_url, same_origin = _validate_download_url(download_url, submit_url)
+            dl_headers = headers if same_origin else {"Accept": "application/zip, application/octet-stream"}
+            r_zip = http.get(safe_dl_url, headers=dl_headers, follow_redirects=False)
+            if r_zip.status_code >= 400 or (300 <= r_zip.status_code < 400):
                 raise DocumentIngestError(f"Vision 2.1 download failed: HTTP {r_zip.status_code}")
 
         blocks = _extract_blocks_from_zip(r_zip.content)

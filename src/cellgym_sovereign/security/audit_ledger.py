@@ -64,15 +64,30 @@ def compute_entry_hash(
     return hashlib.sha256(encoded).hexdigest()
 
 
+_PATH_LOCKS_GUARD = threading.Lock()
+_PATH_LOCKS: dict[str, threading.Lock] = {}
+
+
+def _lock_for_path(path: Path) -> threading.Lock:
+    key = str(path.resolve())
+    with _PATH_LOCKS_GUARD:
+        lock = _PATH_LOCKS.get(key)
+        if lock is None:
+            lock = threading.Lock()
+            _PATH_LOCKS[key] = lock
+        return lock
+
+
 class AuditLedger:
     """Thread-safe append-only SHA-256 hash-chained JSONL audit ledger."""
 
     def __init__(self, path: str | Path) -> None:
         self.path = Path(path)
-        self._lock = threading.Lock()
+        self._lock = _lock_for_path(self.path)
         self._next_seq = 0
         self._prev_hash = GENESIS_HASH
-        self._sync_tail()
+        with self._lock:
+            self._sync_tail()
 
     def _sync_tail(self) -> None:
         if not self.path.exists():
@@ -105,6 +120,8 @@ class AuditLedger:
         """Append one hash-chained event record to disk."""
         ts = timestamp_utc or time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
         with self._lock:
+            # Re-sync tail under shared per-path lock so separate AuditLedger instances never fork the chain.
+            self._sync_tail()
             seq = self._next_seq
             prev_hash = self._prev_hash
             normalized_payload: dict[str, Any] = json.loads(

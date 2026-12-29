@@ -134,17 +134,23 @@ def verify_speech_receipt(
     receipt: str | None,
     text: str,
     *,
+    lang: str | None = None,
     now: float | None = None,
 ) -> tuple[bool, str | None]:
-    """Validate HMAC signature, expiry, and brief text digest in constant time."""
-    if not receipt or "." not in receipt:
+    """Validate HMAC signature, expiry, language, and brief text digest in constant time."""
+    if not receipt or not isinstance(receipt, str) or "." not in receipt:
         return False, "missing_or_malformed_speech_receipt"
     parts = receipt.split(".")
     if len(parts) != 2:
         return False, "missing_or_malformed_speech_receipt"
     payload_b64, sig = parts
+    try:
+        payload_bytes = payload_b64.encode("ascii")
+        sig.encode("ascii")
+    except UnicodeEncodeError:
+        return False, "missing_or_malformed_speech_receipt"
     expected_sig = hmac.new(
-        _receipt_secret(), payload_b64.encode("ascii"), hashlib.sha256
+        _receipt_secret(), payload_bytes, hashlib.sha256
     ).hexdigest()
     if not hmac.compare_digest(sig, expected_sig):
         return False, "invalid_speech_receipt_signature"
@@ -156,8 +162,14 @@ def verify_speech_receipt(
     if not isinstance(payload, dict) or payload.get("allow_tts_playback") is not True:
         return False, "speech_not_authorized"
     now_ts = time.time() if now is None else now
-    if int(payload.get("exp", 0)) < int(now_ts):
+    try:
+        exp_val = int(payload.get("exp", 0))
+    except (TypeError, ValueError):
+        return False, "unreadable_speech_receipt"
+    if exp_val < int(now_ts):
         return False, "speech_receipt_expired"
+    if lang is not None and payload.get("lang") != lang:
+        return False, "speech_lang_mismatch"
     if payload.get("text_sha256") != _brief_sha(text):
         return False, "speech_text_mismatch"
     return True, None
@@ -170,8 +182,12 @@ async def _security_headers(
 ) -> Response:
     response = await call_next(request)
     response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "SAMEORIGIN"
     response.headers["Referrer-Policy"] = "no-referrer"
-    response.headers["Content-Security-Policy"] = _CSP_HEADER
+    response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+    response.headers.setdefault("Content-Security-Policy", _CSP_HEADER)
+    if request.url.path.startswith("/api/"):
+        response.headers["Cache-Control"] = "no-store"
     return response
 
 
@@ -210,7 +226,21 @@ class ScanRequest(BaseModel):
 def index() -> HTMLResponse:
     if _CACHED_INDEX_HTML is None:
         raise HTTPException(status_code=500, detail="UI template not found.")
-    return HTMLResponse(_CACHED_INDEX_HTML)
+    nonce = secrets.token_urlsafe(16)
+    html = _CACHED_INDEX_HTML.replace("<script>", f'<script nonce="{nonce}">', 1)
+    csp = (
+        f"default-src 'self'; script-src 'nonce-{nonce}'; style-src 'self' 'unsafe-inline'; "
+        "img-src 'self' data:; media-src 'self' blob: data:; connect-src 'self'; "
+        "object-src 'none'; base-uri 'none'; frame-ancestors 'self'"
+    )
+    return HTMLResponse(
+        html,
+        headers={
+            "Content-Security-Policy": csp,
+            "Cache-Control": "no-store",
+            "CDN-Cache-Control": "no-store",
+        },
+    )
 
 
 @app.get("/api/health")
@@ -303,10 +333,10 @@ def copilot_run(req: CopilotRunRequest) -> dict[str, Any]:
     hallucination_injected = False
     if req.force_hallucinated_claim:
         hallucination_injected = True
-        fake_fc = round(trajectory.gpnmb_fc + 3.25, 3)
+        fake_fc = round(trajectory.gpnmb_fc + 3.25, 4)
         brief_text = (
             f"Preclinical briefing ({trajectory.backend}, not clinical guidance) on {trajectory.cohort}: "
-            f"GPNMB FC {fake_fc:.3f}x, CAR-T killing {trajectory.car_t_killing:.4f}, "
+            f"GPNMB FC {fake_fc:.4f}x, CAR-T killing {trajectory.car_t_killing:.4f}, "
             f"viability {trajectory.viability:.4f}, budget saved {trajectory.budget_saved_pct:.2f}%."
         )
         verdict = verify_brief(brief_text, trajectory, language=req.lang)
@@ -339,6 +369,7 @@ def copilot_run(req: CopilotRunRequest) -> dict[str, Any]:
         "redaction_receipt": redaction_receipt.to_dict(),
         "protocol": protocol.model_dump(),
         "trajectory": trajectory.model_dump(),
+        "steps": [s.model_dump() for s in trajectory.steps_trace],
         "candidate_provenance": trajectory.candidate_provenance,
         "critique": critique.model_dump(),
         "brief": {
@@ -353,9 +384,19 @@ def copilot_run(req: CopilotRunRequest) -> dict[str, Any]:
     }
 
 
+_WINDOWS_RESERVED_STEMS = frozenset(
+    {"con", "prn", "aux", "nul", *(f"com{i}" for i in range(1, 10)), *(f"lpt{i}" for i in range(1, 10))}
+)
+
+
 @app.post("/api/copilot/sop-upload")
 def copilot_sop_upload(req: SopUploadRequest) -> dict[str, Any]:
-    suffix = Path(req.filename).suffix.lower()
+    if "\x00" in req.filename or ".." in req.filename or "/" in req.filename or "\\" in req.filename:
+        raise HTTPException(status_code=422, detail="Invalid upload filename.")
+    safe_name = Path(req.filename).name.strip()
+    if not safe_name or Path(safe_name).stem.lower() in _WINDOWS_RESERVED_STEMS:
+        raise HTTPException(status_code=422, detail="Reserved or empty upload filename.")
+    suffix = Path(safe_name).suffix.lower()
     if suffix not in ALLOWED_SUFFIXES:
         raise HTTPException(
             status_code=422,
@@ -365,12 +406,19 @@ def copilot_sop_upload(req: SopUploadRequest) -> dict[str, Any]:
         raw_bytes = base64.b64decode(req.content_base64, validate=True)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail="Invalid base64 upload content.") from exc
+    if not raw_bytes:
+        raise HTTPException(status_code=422, detail="Uploaded file is empty.")
     if len(raw_bytes) > _MAX_WEB_UPLOAD_BYTES:
         raise HTTPException(status_code=413, detail="Web upload exceeds 5 MB demo limit.")
+    if suffix == ".pdf" and not raw_bytes.startswith(b"%PDF-"):
+        raise HTTPException(status_code=422, detail="Invalid PDF file header (missing %PDF- magic bytes).")
+    if suffix == ".png" and not raw_bytes.startswith(b"\x89PNG\r\n\x1a\n"):
+        raise HTTPException(status_code=422, detail="Invalid PNG file header.")
+    if suffix in {".jpg", ".jpeg"} and not raw_bytes.startswith(b"\xff\xd8\xff"):
+        raise HTTPException(status_code=422, detail="Invalid JPEG file header.")
 
     cfg = SovereignConfig.from_env()
     with tempfile.TemporaryDirectory(prefix="sovereign_sop_") as tmp:
-        safe_name = Path(req.filename).name
         target = Path(tmp) / safe_name
         target.write_bytes(raw_bytes)
         mode: Literal["offline", "live"] = (
@@ -385,7 +433,7 @@ def copilot_sop_upload(req: SopUploadRequest) -> dict[str, Any]:
         )
         try:
             res = VisionIngestService(cfg).ingest(target, mode=mode)
-        except (DocumentIngestError, EgressBlockedError) as exc:
+        except (DocumentIngestError, EgressBlockedError, ValueError) as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
     return {
         "mode": res.mode,
@@ -401,7 +449,7 @@ def copilot_sop_upload(req: SopUploadRequest) -> dict[str, Any]:
 def copilot_speak(req: SpeakRequest) -> dict[str, Any]:
     cfg = SovereignConfig.from_env()
     # Ignore any caller-supplied claim_verdict; require a valid server-signed HMAC speech_receipt.
-    ok, reason = verify_speech_receipt(req.speech_receipt, req.text)
+    ok, reason = verify_speech_receipt(req.speech_receipt, req.text, lang=req.lang)
     if not ok:
         raise HTTPException(
             status_code=403,

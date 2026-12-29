@@ -118,6 +118,25 @@ class ScanFinding(BaseModel):
         return self.model_dump()
 
 
+class TrajectoryStep(BaseModel):
+    """One sequential experimental step inside a replay or BioLabEnv rollout."""
+
+    model_config = ConfigDict(frozen=True)
+
+    step: int
+    action: str
+    dosage: str
+    assay: str
+    gpnmb_fc: float
+    car_t_killing: float
+    viability: float
+    uncertainty: float
+    ood_flag: str
+    reward: float
+    cost_usd: float
+    remaining_budget_usd: float
+
+
 class TrajectorySummary(BaseModel):
     """Ground-truth redacted summary from a local replay or surrogate execution."""
 
@@ -131,7 +150,10 @@ class TrajectorySummary(BaseModel):
     car_t_killing: float = Field(..., ge=0.0, le=1.0)
     viability: float = Field(..., ge=0.0, le=1.0)
     budget_saved_pct: float = Field(..., ge=0.0, le=100.0)
+    budget_usd: float = Field(default=3000.0, gt=0.0)
+    spent_usd: float = Field(default=0.0, ge=0.0)
     steps: int = Field(default=1, ge=1)
+    steps_trace: tuple[TrajectoryStep, ...] = ()
     ood_flags: tuple[str, ...] = ()
     candidate_provenance: dict[str, str] = Field(default_factory=dict)
     declared_resistant: bool = False

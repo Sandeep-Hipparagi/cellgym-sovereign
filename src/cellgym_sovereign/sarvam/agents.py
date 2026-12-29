@@ -144,8 +144,12 @@ class ProtocolPlanner:
         except ValueError:
             return local_draft.model_copy(update={"planner_mode": "live_token_factory"}), result.model_slug, result.backend_mode
 
-        # Guardrail enforcement: reject unknown drug IDs & clamp bounds strictly.
-        raw_cands = raw.get("candidates") if isinstance(raw, dict) else None
+        # Guardrail enforcement: reject unknown drug IDs, non-finite budgets, and clamp bounds strictly.
+        if not isinstance(raw, dict):
+            return local_draft.model_copy(update={"planner_mode": "live_token_factory"}), result.model_slug, result.backend_mode
+        import math
+
+        raw_cands = raw.get("candidates")
         filtered: list[str] = []
         if isinstance(raw_cands, list):
             for c in raw_cands:
@@ -155,14 +159,24 @@ class ProtocolPlanner:
         if not filtered:
             filtered = list(local_draft.candidates)
 
+        try:
+            raw_budget = float(raw.get("budget_usd", local_draft.budget_usd))
+            safe_budget = max(100.0, min(20000.0, raw_budget)) if math.isfinite(raw_budget) else local_draft.budget_usd
+        except (TypeError, ValueError):
+            safe_budget = local_draft.budget_usd
+        try:
+            safe_steps = max(1, min(12, int(raw.get("max_steps", local_draft.max_steps))))
+        except (TypeError, ValueError):
+            safe_steps = local_draft.max_steps
+
         merged = {
             **local_draft.model_dump(),
             "goal_summary": str(raw.get("goal_summary") or local_draft.goal_summary)[:500],
             "language": language,
             "cohort": raw.get("cohort") if raw.get("cohort") in {"B-CPAP", "IHH-4", "TPC-1", "PC9", "random_blinded"} else local_draft.cohort,
             "candidates": tuple(filtered[:8]),
-            "budget_usd": max(100.0, min(20000.0, float(raw.get("budget_usd", local_draft.budget_usd)))),
-            "max_steps": max(1, min(12, int(raw.get("max_steps", local_draft.max_steps)))),
+            "budget_usd": safe_budget,
+            "max_steps": safe_steps,
             "planner_mode": "live_token_factory",
             "preclinical_only": True,
         }
@@ -191,6 +205,10 @@ class EpistemicCritic:
             flags.append("surrogate_non_biological_caveat")
         if trajectory.declared_resistant:
             flags.append("resistance_declared")
+        executed = {s.action.lower() for s in trajectory.steps_trace}
+        for cand in protocol.candidates:
+            if cand.lower() not in executed and trajectory.cohort == "PC9":
+                flags.append(f"budget_cap_halted:{cand}")
 
         model_slug = select_chat_model(protocol.goal_summary, self.client.config, role="critic", language=protocol.language)
         messages = [
@@ -282,17 +300,17 @@ class MultilingualBriefWriter:
         ood_str = ", ".join(t.ood_flags)
         if language == "hi":
             caveat = " सरोगेट परिणाम — जैविक साक्ष्य नहीं।" if t.provenance == "surrogate_sim" else ""
-            ood_part = f" चेतावनी: {ood_str}." if ood_str else ""
+            ood_part = f" चेतावनी: {ood_str}।" if ood_str else ""
             return (
-                f"प्रीक्लिनिकल रिपोर्ट ({t.backend}, नैदानिक नहीं){caveat} {t.cohort}: "
+                f"प्रीक्लिनिकल रिपोर्ट ({t.backend}, नैदानिक नहीं):{caveat} {t.cohort}: "
                 f"GPNMB FC {t.gpnmb_fc:.3f}x, CAR-T किलिंग {t.car_t_killing:.4f}, "
-                f"व्यवहार्यता {t.viability:.4f}, बजट बचत {t.budget_saved_pct:.2f}%.{ood_part}"
+                f"कोशिका जीवितता {t.viability:.4f}, बजट बचत {t.budget_saved_pct:.2f}%।{ood_part}"
             )
         if language == "kn":
-            caveat = " ಸರೋಗೇಟ್ ಫಲಿತಾಂಶ." if t.provenance == "surrogate_sim" else ""
+            caveat = " ಸರೋಗೇಟ್ ಫಲಿತಾಂಶ — ಜೈವಿಕ ಸಾಕ್ಷ್ಯವಲ್ಲ." if t.provenance == "surrogate_sim" else ""
             ood_part = f" ಎಚ್ಚರಿಕೆ: {ood_str}." if ood_str else ""
             return (
-                f"ಪ್ರೀಕ್ಲಿನಿಕಲ್ ವರದಿ ({t.backend}, ವೈದ್ಯಕೀಯ ಸಲಹೆಯಲ್ಲ){caveat} {t.cohort}: "
+                f"ಪ್ರೀಕ್ಲಿನಿಕಲ್ ವರದಿ ({t.backend}, ವೈದ್ಯಕೀಯ ಸಲಹೆಯಲ್ಲ):{caveat} {t.cohort}: "
                 f"GPNMB FC {t.gpnmb_fc:.3f}x, CAR-T ಕಿಲ್ಲಿಂಗ್ {t.car_t_killing:.4f}, "
                 f"ಜೀವಂತಿಕೆ {t.viability:.4f}, ಬಜೆಟ್ ಉಳಿತಾಯ {t.budget_saved_pct:.2f}%.{ood_part}"
             )

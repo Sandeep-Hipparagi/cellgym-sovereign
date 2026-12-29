@@ -25,7 +25,7 @@ DEFAULT_EXPLAINER_MODEL = "glm5.2"  # Set SARVAM_EXPLAINER_MODEL to GLM 5.3 Flas
 DEFAULT_MULTILINGUAL_MODEL = "sarvam-105b"
 DEFAULT_VOICE_CHAT_MODEL = "sarvam-105b-conversations"
 DEFAULT_STT_MODEL = "saaras:v4"
-DEFAULT_TTS_MODEL = "bulbul-v4-flash"
+DEFAULT_TTS_MODEL = "bulbul-v4-flash"  # Hyphen default kept for env/tests; sovereign_brain/sarvam_voice.py normalizes to colon API slug bulbul:v4-flash (tts_display_name accepts both).
 DEFAULT_DOC_AI_PATH = "/doc-ai/v1/job/digitise"
 DEFAULT_ZDR_HEADER_NAME = "X-Zero-Data-Retention"
 DEFAULT_ZDR_HEADER_VALUE = "true"
@@ -51,19 +51,47 @@ def resolve_egress_mode(explicit_mode: str | None = None) -> EgressMode:
     )
 
 
+def _is_disallowed_ip(host: str) -> bool:
+    """Return True if ``host`` parses as a private, loopback, link-local, or reserved IP literal."""
+    import ipaddress
+
+    cleaned = host.strip("[]").lower()
+    try:
+        ip = ipaddress.ip_address(cleaned)
+    except ValueError:
+        return False
+    if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped is not None:
+        ip = ip.ipv4_mapped
+    return bool(
+        ip.is_private
+        or ip.is_loopback
+        or ip.is_link_local
+        or ip.is_multicast
+        or ip.is_reserved
+        or ip.is_unspecified
+    )
+
+
 def extract_https_host(url: str) -> str | None:
-    """Return lowercased hostname if ``url`` is a valid HTTPS URL with no whitespace."""
+    """Return lowercased hostname if ``url`` is a valid public HTTPS URL with no userinfo/whitespace."""
     cleaned = url.strip()
     if not cleaned or any(ch.isspace() for ch in cleaned):
         return None
     parsed = urlparse(cleaned)
-    if parsed.scheme.lower() == "https" and parsed.hostname:
-        return parsed.hostname.lower()
-    return None
+    if parsed.scheme.lower() != "https" or not parsed.hostname:
+        return None
+    if parsed.username is not None or parsed.password is not None:
+        return None
+    host = parsed.hostname.lower()
+    if host == "localhost" or _is_disallowed_ip(host):
+        return None
+    return host
 
 
 def _parse_optional_tariffs(raw: str) -> dict[str, tuple[float, float]]:
     """Parse optional ``SARVAM_TARIFF_INR_PER_1M_JSON`` mapping model -> [in_inr, out_inr]."""
+    import math
+
     cleaned = raw.strip()
     if not cleaned:
         return {}
@@ -76,7 +104,13 @@ def _parse_optional_tariffs(raw: str) -> dict[str, tuple[float, float]]:
     out: dict[str, tuple[float, float]] = {}
     for model, rates in parsed.items():
         if isinstance(rates, (list, tuple)) and len(rates) == 2:
-            out[str(model)] = (float(rates[0]), float(rates[1]))
+            try:
+                r_in = float(rates[0])
+                r_out = float(rates[1])
+            except (TypeError, ValueError):
+                continue
+            if math.isfinite(r_in) and math.isfinite(r_out) and r_in >= 0.0 and r_out >= 0.0:
+                out[str(model)] = (r_in, r_out)
     return out
 
 
