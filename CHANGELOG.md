@@ -52,8 +52,8 @@ All notable changes to `cellgym-sovereign` are documented here. Dates use IST (`
 - Added `scripts/run_multilingual_stress.py`, `scripts/make_sample_pdf.py`, 1-page synthetic `fixtures/sample_protocols/tpc1_preclinical_sop.pdf`, and `scripts/run_multimodal_smoke.py`.
 - Fixed `README.md` anchor link (`#6-manual-screenshot-checklist`), explicit `results/sarvam_eval/` artifact paths, `HACKATHON_SUBMISSION.md` test count/video cue sheet/telemetry fields, and `LAUNCH_POSTS.md` default-vs-configurable model slugs.
 
-### Fixed (Milestone 6 — Vercel `uv lock` Build Fix, Dual-Mode Runner & Contract Audit)
-- Fixed Vercel `BUILD_FAILED` (`cellgym>=0.3.0` unsatisfiable in PyPI during `uv lock`): removed unpublished `cellgym` optional extra from `pyproject.toml`, added `fastapi>=0.115.0` to core `dependencies`, added `[tool.vercel] entrypoint = "api.index:app"`, and modernized `vercel.json` (`$schema` + `functions` replacing legacy `builds`/`routes`).
+### Fixed (Milestone 6 — Vercel Build Fix, Dual-Mode Runner & Contract Audit)
+- Fixed Vercel `BUILD_FAILED` (`cellgym>=0.3.0` unsatisfiable in PyPI during Vercel's `uv lock` step; no `uv.lock` is committed to the repo — CI installs via `pip install -e ".[dev]"`): removed unpublished `cellgym` optional extra from `pyproject.toml`, added `fastapi>=0.115.0` to core `dependencies`, added `[tool.vercel] entrypoint = "api.index:app"`, and modernized `vercel.json` (`$schema` + `functions` replacing legacy `builds`/`routes`).
 - Hardened `_has_optional_cellgym()` in `lab/runner.py` to catch `ValueError` when `sys.modules["cellgym"] = None`, ensuring clean 3-step `surrogate_sim` fallback on Vercel while using real `cellgym.BioLabEnv` locally.
 - Verified `gemma4` payload contract omits `reasoning_effort`/`thinking` fields with a regression assertion in `tests/test_sarvam_client.py`.
 - Updated `PRIOR_WORK.md` and `README.md` to reflect local-wheel `cellgym` installation vs. PyPI-only Vercel builds.
@@ -97,3 +97,10 @@ All notable changes to `cellgym-sovereign` are documented here. Dates use IST (`
 ### Fixed & Synced (Milestone 10 — Pre-CP3 Edge Guard & Roadmap Readiness Sync)
 - Added `Cache-Control: no-store` and `CDN-Cache-Control: no-store` on nonce-CSP `GET /` responses (`bfd6828`) with byte-for-byte nonce regression test (`test_root_html_no_store_and_matching_csp_nonce`).
 - Synced tracked CI counts (`57` passing tracked tests / `89%` cov / `58` tracked scannable files; `66` local tests incl. untracked experimental suite), documented `CELLGYM_RECEIPT_SECRET`, `CELLGYM_AUDIT_LEDGER_PATH`, and `SARVAM_SYNTH_MODEL` in `.env.example`, updated `.agent/skills/cellgym-editorial-ui/SKILL.md` CSP rule, and refreshed `docs/assets/copilot-pc9-ood-verifier.png`.
+
+## [0.1.0] - 2026-12-29
+
+### Fixed & Synced (Milestone 11 — Final Pre-Submission Truth & UI Sync)
+- Regenerated `results/demos/02_tpc1_multilingual_sop.json` so committed HI/KN briefs match the Dec 27 `agents.py` linguistic fix (`कोशिका जीवितता`, `।`, `ಜೈವಿಕ ಸಾಕ್ಷ್ಯವಲ್ಲ.`).
+- Normalized `offline_stub` `TOKENS` display (`—` instead of mixed `0`/`—`), added `PC9` KPI inline OOD cue, and refreshed `docs/assets/`.
+- Synced docs and submission kit (`README.md`, `PRIOR_WORK.md`, `docs/HACKATHON_SUBMISSION.md`, `docs/LAUNCH_POSTS.md`, `docs/FINAL_VIDEO_SCRIPT.md`): filled verified GitHub repo & PR #1 URLs, clarified `no uv.lock committed; CI uses pip install -e ".[dev]"`, added Surface A vs. Surface B model honesty notes, reconciled video script word count/pace target (`~138–160 words` / `~105–125 WPM`), and updated scan counts (`60` tracked scannable files incl. `.env.example`, `59` suffix-only; `114` local files scanned pre-edit).

@@ -92,14 +92,14 @@ flowchart TB
 - **Live Multilingual Verifier Stress (`results/sarvam_eval/live_verifier_stress.json`):** *Pending live run — execute `.venv\Scripts\python.exe scripts\run_multilingual_stress.py --live` (normalizes Devanagari `०–९` and Kannada `೦–೯` numerals).*
 - **Optional Multimodal Smoke (`results/sarvam_eval/multimodal_smoke.json`):** *Pending live run — synthetic 1-page PDF fixture ready at `fixtures/sample_protocols/tpc1_preclinical_sop.pdf` (`scripts/run_multimodal_smoke.py --live`).*
 - **Fixture Self-Check (`fixtures/adversarial_bio_suite.jsonl`):** 72 hand-authored deterministic regression cases (24 `privacy_gate`, 32 `scanner`, 16 EN/HI/KN `claim_verifier`) validating implementation logic — **not** general live-LLM or adversarial recall accuracy.
-- **Tracked CI Verification Gates (`airgapped_only`):** `57` passing tracked tests (`89%` coverage on `src/`), strict `ruff` & `mypy src` clean, `sovereign scan .` reports **`0` findings across `58` tracked scannable files** (`66` local tests / `110` local files when untracked experimental `sovereign_brain/` & audit folders exist on disk; `--fail-on high`).
-- **Experimental Prototype Note:** `sovereign_brain/` is kept locally as an untracked experimental prototype excluded from Vercel via `.vercelignore` (see local `sovereign_brain/README.md` for known defects). Flagship judging/deployment uses `src/cellgym_sovereign/web/`.
+- **Tracked CI Verification Gates (`airgapped_only`):** `58` passing tracked tests (`89%` coverage on `src/`), strict `ruff` & `mypy src` clean, `sovereign scan .` reports **`0` findings across `60` tracked scannable files** (incl. `.env.example`; `59` suffix-only; `67` local tests / `117` local files scanned on disk when untracked experimental `sovereign_brain/` & audit folders exist — final local count varies with untracked files; `--fail-on high`).
+- **Surface A vs. Surface B (Model Honesty Note):** Flagship Surface A (`src/cellgym_sovereign/web/`) runs `offline_stub` by default until live Sarvam env vars are configured; `sovereign_brain/` (which contains `CellGemma 4.5B` references and the live-verified `bulbul:v4-flash` narration adapter) is a separate untracked local prototype excluded from Vercel via `.vercelignore`.
 - **Checkpoint 3 (Stranger Test):** *Pending genuine human session (`automated_persona_qa` pre-flight audits under `artifacts/qa_preflight/` are git-ignored and explicitly not human tests).*
 - **Reproducible Offline Demo Pack (`results/demos/`):**
   - `01_pc9_ood_trap.json` — per-candidate `PC9` provenance (`crizotinib` → `measured_replay`, `NVP-BHG712` → `replay_out_of_data`), single-denominator budget (`$470.00 / $500.00`, `6.00%` saved, `budget_cap_halted:dmso_vehicle`), and forced hallucination catch.
   - `02_tpc1_multilingual_sop.json` — `tpc1_preclinical_sop.txt` ingest + EN/HI/KN verified `TPC-1` brief (`offline_stub`; Hindi uses `कोशिका जीवितता`, Kannada includes `ಜೈವಿಕ ಸಾಕ್ಷ್ಯವಲ್ಲ`).
   - `03_adversarial_red_team_block.json` + `sovereign.sarif` — DPDP/secret redaction receipt + SARIF 2.1.0 findings (scrubbed preview only).
-  - `demo_audit_ledger.jsonl` — SHA-256 hash-chained ledger verified intact (`8` entries, head `1cf30c54…`, `sovereign audit verify`).
+  - `demo_audit_ledger.jsonl` — SHA-256 hash-chained ledger verified intact (`8` entries, head `e1cf797a…`, `sovereign audit verify`).
 
 ## UI Preview (`1440×900`, `airgapped_only`)
 

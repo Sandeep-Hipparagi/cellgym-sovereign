@@ -142,12 +142,12 @@
           "destination_host": "offline.stub.local",
           "allowed": false,
           "block_reason": "preview_only",
-          "timestamp_utc": "2026-12-25T20:39:03Z"
+          "timestamp_utc": "2026-12-29T18:06:19Z"
         }
       }
     },
     "hi": {
-      "text": "प्रीक्लिनिकल रिपोर्ट (MockCellGemmaBackend, नैदानिक नहीं) सरोगेट परिणाम — जैविक साक्ष्य नहीं। TPC-1: GPNMB FC 6.244x, CAR-T किलिंग 0.1001, व्यवहार्यता 0.9538, बजट बचत 84.33%.",
+      "text": "प्रीक्लिनिकल रिपोर्ट (MockCellGemmaBackend, नैदानिक नहीं): सरोगेट परिणाम — जैविक साक्ष्य नहीं। TPC-1: GPNMB FC 6.244x, CAR-T किलिंग 0.1001, कोशिका जीवितता 0.9538, बजट बचत 84.33%।",
       "model_slug": "sarvam-105b",
       "backend_mode": "offline_stub",
       "verdict": {
@@ -168,27 +168,27 @@
         "allow_tts_playback": true
       },
       "tts": {
-        "spoken_text": "प्रीक्लिनिकल रिपोर्ट (MockCellGemmaBackend, नैदानिक नहीं) सरोगेट परिणाम — जैविक साक्ष्य नहीं। TPC-1: GPNMB FC 6.244x, CAR-T किलिंग 0.1001, व्यवहार्यता 0.9538, बजट बचत 84.33%.",
+        "spoken_text": "प्रीक्लिनिकल रिपोर्ट (MockCellGemmaBackend, नैदानिक नहीं): सरोगेट परिणाम — जैविक साक्ष्य नहीं। TPC-1: GPNMB FC 6.244x, CAR-T किलिंग 0.1001, कोशिका जीवितता 0.9538, बजट बचत 84.33%।",
         "engine_label": "Bulbul V4 Flash",
         "backend_mode": "offline_stub",
-        "char_count": 174,
-        "estimated_cost_inr": 0.348,
+        "char_count": 178,
+        "estimated_cost_inr": 0.356,
         "audio_bytes_len": 0,
         "receipt": {
-          "payload_sha256_before": "8289bafe08899ab838c1dd909a07777d086e60f17853b373933bb02d349d52bb",
-          "payload_sha256_after": "8289bafe08899ab838c1dd909a07777d086e60f17853b373933bb02d349d52bb",
+          "payload_sha256_before": "2b17ef06b760acd5cdaa3da9bebec310ed493560689925e4afaa232554aa6e47",
+          "payload_sha256_after": "2b17ef06b760acd5cdaa3da9bebec310ed493560689925e4afaa232554aa6e47",
           "redactions_applied": [],
           "redaction_counts": {},
           "egress_mode": "airgapped_only",
           "destination_host": "offline.stub.local",
           "allowed": false,
           "block_reason": "preview_only",
-          "timestamp_utc": "2026-12-25T20:39:03Z"
+          "timestamp_utc": "2026-12-29T18:06:19Z"
         }
       }
     },
     "kn": {
-      "text": "ಪ್ರೀಕ್ಲಿನಿಕಲ್ ವರದಿ (MockCellGemmaBackend, ವೈದ್ಯಕೀಯ ಸಲಹೆಯಲ್ಲ) ಸರೋಗೇಟ್ ಫಲಿತಾಂಶ. TPC-1: GPNMB FC 6.244x, CAR-T ಕಿಲ್ಲಿಂಗ್ 0.1001, ಜೀವಂತಿಕೆ 0.9538, ಬಜೆಟ್ ಉಳಿತಾಯ 84.33%.",
+      "text": "ಪ್ರೀಕ್ಲಿನಿಕಲ್ ವರದಿ (MockCellGemmaBackend, ವೈದ್ಯಕೀಯ ಸಲಹೆಯಲ್ಲ): ಸರೋಗೇಟ್ ಫಲಿತಾಂಶ — ಜೈವಿಕ ಸಾಕ್ಷ್ಯವಲ್ಲ. TPC-1: GPNMB FC 6.244x, CAR-T ಕಿಲ್ಲಿಂಗ್ 0.1001, ಜೀವಂತಿಕೆ 0.9538, ಬಜೆಟ್ ಉಳಿತಾಯ 84.33%.",
       "model_slug": "sarvam-105b",
       "backend_mode": "offline_stub",
       "verdict": {
@@ -209,22 +209,22 @@
         "allow_tts_playback": true
       },
       "tts": {
-        "spoken_text": "ಪ್ರೀಕ್ಲಿನಿಕಲ್ ವರದಿ (MockCellGemmaBackend, ವೈದ್ಯಕೀಯ ಸಲಹೆಯಲ್ಲ) ಸರೋಗೇಟ್ ಫಲಿತಾಂಶ. TPC-1: GPNMB FC 6.244x, CAR-T ಕಿಲ್ಲಿಂಗ್ 0.1001, ಜೀವಂತಿಕೆ 0.9538, ಬಜೆಟ್ ಉಳಿತಾಯ 84.33%.",
+        "spoken_text": "ಪ್ರೀಕ್ಲಿನಿಕಲ್ ವರದಿ (MockCellGemmaBackend, ವೈದ್ಯಕೀಯ ಸಲಹೆಯಲ್ಲ): ಸರೋಗೇಟ್ ಫಲಿತಾಂಶ — ಜೈವಿಕ ಸಾಕ್ಷ್ಯವಲ್ಲ. TPC-1: GPNMB FC 6.244x, CAR-T ಕಿಲ್ಲಿಂಗ್ 0.1001, ಜೀವಂತಿಕೆ 0.9538, ಬಜೆಟ್ ಉಳಿತಾಯ 84.33%.",
         "engine_label": "Bulbul V4 Flash",
         "backend_mode": "offline_stub",
-        "char_count": 163,
-        "estimated_cost_inr": 0.326,
+        "char_count": 184,
+        "estimated_cost_inr": 0.368,
         "audio_bytes_len": 0,
         "receipt": {
-          "payload_sha256_before": "7ae7c32fd4d00a50177733d17e0bb576784ca3556cbe097ea84a2d00a00fed7a",
-          "payload_sha256_after": "7ae7c32fd4d00a50177733d17e0bb576784ca3556cbe097ea84a2d00a00fed7a",
+          "payload_sha256_before": "82f764c8e5cc43a3f8b39cc7146a6ba38b1990c3767b255e16433f1ce97ed5b5",
+          "payload_sha256_after": "82f764c8e5cc43a3f8b39cc7146a6ba38b1990c3767b255e16433f1ce97ed5b5",
           "redactions_applied": [],
           "redaction_counts": {},
           "egress_mode": "airgapped_only",
           "destination_host": "offline.stub.local",
           "allowed": false,
           "block_reason": "preview_only",
-          "timestamp_utc": "2026-12-25T20:39:03Z"
+          "timestamp_utc": "2026-12-29T18:06:19Z"
         }
       }
     }

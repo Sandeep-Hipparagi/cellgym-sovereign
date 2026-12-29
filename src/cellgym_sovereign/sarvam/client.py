@@ -158,8 +158,8 @@ class SarvamClient:
         backend_mode: BackendMode,
         latency_ms: float = 0.0,
         ttft_ms: float | None = None,
-        tokens_in: int = 0,
-        tokens_out: int = 0,
+        tokens_in: int | None = 0,
+        tokens_out: int | None = 0,
         estimated_cost_inr: float | None = None,
     ) -> None:
         if self.audit_ledger is None:
@@ -174,8 +174,8 @@ class SarvamClient:
                 "backend_mode": backend_mode,
                 "latency_ms": round(latency_ms, 2),
                 "ttft_ms": ttft_ms,
-                "tokens_in": tokens_in,
-                "tokens_out": tokens_out,
+                "tokens_in": None if backend_mode == "offline_stub" else tokens_in,
+                "tokens_out": None if backend_mode == "offline_stub" else tokens_out,
                 "estimated_cost_inr": estimated_cost_inr,
             },
         )
@@ -240,6 +240,8 @@ class SarvamClient:
                 model_slug=model_slug,
                 backend_mode="offline_stub",
                 latency_ms=latency_ms,
+                tokens_in=None,
+                tokens_out=None,
             )
             res_stub = ChatCompletionResult(
                 content=content,

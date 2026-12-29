@@ -273,3 +273,17 @@ def test_root_html_no_store_and_matching_csp_nonce() -> None:
     assert f'<script nonce="{n1}">' in r1.text
     assert f'<script nonce="{n2}">' in r2.text
     assert r1.text.count("<script") == 1
+
+
+def test_offline_stub_audit_logs_null_tokens(tmp_path: Path) -> None:
+    ledger_path = tmp_path / "stub_ledger.jsonl"
+    ledger = AuditLedger(ledger_path)
+    client = SarvamClient(SovereignConfig(egress_mode="airgapped_only"), audit_ledger=ledger)
+    res = client.chat([{"role": "user", "content": "hi"}], model="gemma4", mode="offline")
+    assert res.backend_mode == "offline_stub"
+    assert res.tokens_in == 0
+    assert res.tokens_out == 0
+    rec = json.loads(ledger_path.read_text(encoding="utf-8").splitlines()[0])
+    mm = rec["payload"]["model_meta"]
+    assert mm["tokens_in"] is None
+    assert mm["tokens_out"] is None

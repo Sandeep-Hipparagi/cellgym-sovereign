@@ -22,8 +22,10 @@ results/_tmp/
 results/_tmp_*/
 artifacts/qa_preflight/
 artifacts/audit_deep/
+artifacts/final_submit/
 artifacts/*.mp4
 artifacts/*.wav
+results/demos/web_audit_ledger.jsonl
 *.log
 
 # OS / editors
